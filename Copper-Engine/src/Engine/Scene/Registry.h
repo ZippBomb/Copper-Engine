@@ -2,6 +2,7 @@
 
 #include "Engine/Core/Core.h"
 
+#include "Engine/Events/Event.h"
 #include "Engine/Events/RegistryEvent.h"
 
 #include "Engine/Scene/InternalEntity.h"
@@ -84,6 +85,11 @@ namespace Copper {
         };
 
     public:
+        Event<EntityEvent> entityCreatedEvent;
+        Event<EntityEvent> entityRemovedEvent;
+        Event<ComponentEvent> componentAddedEvent;
+        Event<ComponentEvent> componentRemovedEvent;
+        
         void Initialize();
 
         InternalEntity* CreateEntity(Scene* scene, Vector3 position, Quaternion rotation, Vector3 scale, const std::string& name) {
@@ -111,8 +117,10 @@ namespace Copper {
             m_entities[id].m_transform->m_rotation = rotation;
             m_entities[id].m_transform->m_scale = scale;
 
-            entityCreatedEvent.entity = &m_entities[id];
-            entityCreatedEvent();
+            EntityEvent data;
+
+            data.entity = &m_entities[id];
+            entityCreatedEvent(&data);
 
             return &m_entities[id];
 
@@ -134,8 +142,10 @@ namespace Copper {
             m_entities[eID].m_transform->m_rotation = rotation;
             m_entities[eID].m_transform->m_scale = scale;
 
-            entityCreatedEvent.entity = &m_entities[eID];
-            entityCreatedEvent();
+            EntityEvent data;
+
+            data.entity = &m_entities[eID];
+            entityCreatedEvent(&data);
 
             return &m_entities[eID];
 
@@ -154,8 +164,10 @@ namespace Copper {
 
             CUP_FUNCTION();
 
-            entityRemovedEvent.entity = &m_entities[eID];
-            entityRemovedEvent();
+            EntityEvent data;
+
+            data.entity = &m_entities[eID];
+            entityRemovedEvent(&data);
 
             //Update the Parent
             if (Transform* parent = m_entities[eID].m_transform->m_parent)
@@ -200,9 +212,11 @@ namespace Copper {
 
             m_entities[eID].m_cMask.set(cID);
 
-            componentAddedEvent.component = (Component*) component;
-            componentAddedEvent.componentID = cID;
-            componentAddedEvent();
+            ComponentEvent data;
+
+            data.component = (Component*) component;
+            data.componentID = cID;
+            componentAddedEvent(&data);
 
             return component;
 
@@ -242,10 +256,12 @@ namespace Copper {
             m_pools[cID]->Remove(eID);
             m_entities[eID].m_cMask.reset(cID);
 
+            ComponentEvent data;
+
             T* component = static_cast<T*>(m_pools[cID]->Get(eID));
-            componentRemovedEvent.component = (Component*) component;
-            componentRemovedEvent.componentID = cID;
-            componentRemovedEvent();
+            data.component = (Component*) component;
+            data.componentID = cID;
+            componentRemovedEvent(&data);
 
             component->m_valid = false;
 
@@ -281,10 +297,12 @@ namespace Copper {
             m_pools[componentID]->Remove(eID);
             m_entities[eID].m_cMask.reset(componentID);
 
+            ComponentEvent data;
+
             Component* component = static_cast<Component*>(m_pools[componentID]->Get(eID));
-            componentRemovedEvent.component = component;
-            componentRemovedEvent.componentID = componentID;
-            componentRemovedEvent();
+            data.component = component;
+            data.componentID = componentID;
+            componentRemovedEvent(&data);
 
             component->m_valid = false;
 
@@ -292,12 +310,14 @@ namespace Copper {
 
         void Cleanup() {
 
+            EntityEvent data;
+
             for (InternalEntity& entity : m_entities) {
 
                 if (entity.m_id == INVALID_ENTITY_ID) continue;
 
-                entityRemovedEvent.entity = &entity;
-                entityRemovedEvent();
+                data.entity = &entity;
+                entityRemovedEvent(&data);
 
             }
             for (ComponentPool* pool : m_pools)
@@ -326,20 +346,11 @@ namespace Copper {
 
         }
 
-        void AddEntityCreatedEventFunc(std::function<bool(const Event&)> func) { entityCreatedEvent += func; }
-        void AddEntityRemovedEventFunc(std::function<bool(const Event&)> func) { entityRemovedEvent += func; }
-        void AddComponentAddedEventFunc(std::function<bool(const Event&)> func) { componentAddedEvent += func; }
-        void AddComponentRemovedEventFunc(std::function<bool(const Event&)> func) { componentRemovedEvent += func; }
-
     private:
         std::vector<InternalEntity> m_entities;
         std::vector<ComponentPool*> m_pools;
         std::vector<uint32> m_gaps;
 
-        EntityEvent entityCreatedEvent;
-        EntityEvent entityRemovedEvent;
-        ComponentEvent componentAddedEvent;
-        ComponentEvent componentRemovedEvent;
 
         template<typename T> T* AddColliderComponent(uint32 eID, uint8 type);
         template<typename T> T* GetColliderComponent(uint32 eID, uint8 type);

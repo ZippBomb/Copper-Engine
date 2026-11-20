@@ -7,8 +7,7 @@
 
 namespace Copper {
 
-    class Event;
-    class SimpleEvent;
+    template<typename T> class Event;
 
     enum class EngineState : uint8 {
 
@@ -45,13 +44,13 @@ namespace Copper {
 
     // Engine Events
 
-    SimpleEvent& GetPostInitEvent(); // Called after Engine initialization is finished, EngineState::PostInitialization.
+    Event<void>& GetPostInitEvent(); // Called after Engine initialization is finished, EngineState::PostInitialization.
 
-    SimpleEvent& GetUpdateEvent(); // Called every frame after the scene was updated and renderered, EngineState::Running.
-    SimpleEvent& GetUIUpdateEvent(); // called every frame while the main UI context is active, EngineState::Running.
+    Event<void>& GetUpdateEvent(); // Called every frame after the scene was updated and renderered, EngineState::Running.
+    Event<void>& GetUIUpdateEvent(); // called every frame while the main UI context is active, EngineState::Running.
 
-    Event& GetPreShutdownEvent(); // Called when a shutdown was requested, if this event blocks, the shutdown will be prevented. EngineState::Running.
-    SimpleEvent& GetPostShutdownEvent(); // Called after the engine was shut down, EngineState::Shutdown.
+    Event<void>& GetPreShutdownEvent(); // Called when a shutdown was requested, if this event blocks, the shutdown will be prevented. EngineState::Running.
+    Event<void>& GetPostShutdownEvent(); // Called after the engine was shut down, EngineState::Shutdown.
 
     // Game
 

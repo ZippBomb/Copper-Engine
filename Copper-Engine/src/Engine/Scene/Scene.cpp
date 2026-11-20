@@ -36,7 +36,7 @@
 
 #include <yaml-cpp/yaml.h>
 
-#define MANAGED_REFERENCE_ADD(cID, klass) case cID: Scripting::CreateManagedReference((klass*) event->component, Scripting::Class::klass); break;
+#define MANAGED_REFERENCE_ADD(cID, klass) case cID: Scripting::CreateManagedReference((klass*) data->component, Scripting::Class::klass); break;
 
 namespace Copper {
 
@@ -152,32 +152,28 @@ namespace Copper {
 
     }
 
-    bool Scene::EntityCreated(const Event& e) {
+    bool Scene::EntityCreated(const EntityEvent* data) {
 
         CUP_FUNCTION();
 
         using namespace Scripting;
 
-        EntityEvent* event = (EntityEvent*) &e;
-
-        CreateManagedReference((void*) (uint64) event->entity->m_id, Class::Entity);
-        CreateManagedReference(event->entity->m_transform, Class::Transform);
+        CreateManagedReference((void*) (uint64) data->entity.m_id, Class::Entity);
+        CreateManagedReference(data->entity->m_transform, Class::Transform);
 
         return true;
 
     }
-    bool Scene::EntityRemoved(const Event& e) {
+    bool Scene::EntityRemoved(const EntityEvent* data) {
 
         CUP_FUNCTION();
 
         using namespace Scripting;
 
-        EntityEvent* event = (EntityEvent*) &e;
+        RemoveManagedReference((void*) (uint64) data->entity->m_id);
+        RemoveManagedReference(data->entity->m_transform);
 
-        RemoveManagedReference((void*) (uint64) event->entity->m_id);
-        RemoveManagedReference(event->entity->m_transform);
-
-        RigidBody* rb = event->entity->GetComponent<RigidBody>();
+        RigidBody* rb = data->entity->GetComponent<RigidBody>();
         if (rb != nullptr && rb->IsValid())
             rb->Remove();
 
@@ -185,13 +181,11 @@ namespace Copper {
 
     }
 
-    bool Scene::ComponentAdded(const Event& e) {
+    bool Scene::ComponentAdded(const ComponentEvent* data) {
 
         CUP_FUNCTION();
 
-        ComponentEvent* event = (ComponentEvent*) &e;
-
-        switch (event->componentID) {
+        switch (data->componentID) {
 
             MANAGED_REFERENCE_ADD(MESH_RENDERER_CID, MeshRenderer);
             MANAGED_REFERENCE_ADD(CAMERA_CID, Camera);
@@ -208,18 +202,17 @@ namespace Copper {
         return true;
 
     }
-    bool Scene::ComponentRemoved(const Event& e) {
+    bool Scene::ComponentRemoved(const ComponentEvent* data) {
 
         CUP_FUNCTION();
 
-        ComponentEvent* event = (ComponentEvent*) &e;
-        Scripting::RemoveManagedReference(event->component);
+        Scripting::RemoveManagedReference(data->component);
 
         // NOTE: A bit temporary. This should be handled better and more automatically.
 
-        if (event->componentID == RIGIDBODY_CID) {
+        if (data->componentID == RIGIDBODY_CID) {
 
-            InternalEntity* entity = event->component->GetEntity();
+            InternalEntity* entity = data->component->GetEntity();
             Collider* collider = entity->GetComponent<Collider>();
 
             if (collider != nullptr)
@@ -228,9 +221,9 @@ namespace Copper {
             return true;
 
         }
-        if (event->componentID < COLLIDER_CID) return true;
+        if (data->componentID < COLLIDER_CID) return true;
 
-        InternalEntity* entity = event->component->GetEntity();
+        InternalEntity* entity = data->component->GetEntity();
         RigidBody* rb = entity->GetComponent<RigidBody>();
 
         if (rb != nullptr)

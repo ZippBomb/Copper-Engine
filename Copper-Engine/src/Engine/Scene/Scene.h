@@ -34,11 +34,11 @@ namespace Copper {
 
             m_registry.Initialize();
 
-            m_registry.AddEntityCreatedEventFunc(BindEventFunc(Scene::EntityCreated));
-            m_registry.AddEntityRemovedEventFunc(BindEventFunc(Scene::EntityRemoved));
+            m_registry.entityCreatedEvent += BindEventFunc(Scene::EntityCreated);
+            m_registry.entityRemovedEvent += BindEventFunc(Scene::EntityRemoved);
 
-            m_registry.AddComponentAddedEventFunc(BindEventFunc(Scene::ComponentAdded));
-            m_registry.AddComponentRemovedEventFunc(BindEventFunc(Scene::ComponentRemoved));
+            m_registry.componentAddedEvent += BindEventFunc(Scene::ComponentAdded);
+            m_registry.componentRemovedEvent += BindEventFunc(Scene::ComponentRemoved);
 
         }
         ~Scene();
@@ -106,11 +106,11 @@ namespace Copper {
 
         physx::PxScene* m_physicsScene = nullptr;
 
-        bool EntityCreated(const Event& e);
-        bool EntityRemoved(const Event& e);
+        bool EntityCreated(const EntityEvent* e);
+        bool EntityRemoved(const EntityEvent* e);
 
-        bool ComponentAdded(const Event& e);
-        bool ComponentRemoved(const Event& e);
+        bool ComponentAdded(const ComponentEvent* e);
+        bool ComponentRemoved(const ComponentEvent* e);
 
         // Runtime
 

@@ -91,10 +91,12 @@ namespace Copper {
         m_pools[cID]->Remove(eID);
         m_entities[eID].m_cMask.reset(cID);
 
+        ComponentEvent data;
+
         Collider* component = static_cast<Collider*>(m_pools[cID + type]->Get(eID));
-        componentRemovedEvent.component = (Component*) component;
-        componentRemovedEvent.componentID = cID + type;
-        componentRemovedEvent();
+        data.component = (Component*) component;
+        data.componentID = cID + type;
+        componentRemovedEvent(&data);
 
         component->m_valid = false;
 
@@ -129,9 +131,11 @@ namespace Copper {
         m_entities[eID].m_cMask.set(cID);
         m_entities[eID].m_cMask.set(cID + type);
 
-        componentAddedEvent.component = (Component*) component;
-        componentAddedEvent.componentID = cID + type;
-        componentAddedEvent();
+        ComponentEvent data;
+
+        data.component = (Component*) component;
+        data.componentID = cID + type;
+        componentAddedEvent(&data);
 
         return component;
 
@@ -174,10 +178,12 @@ namespace Copper {
         m_pools[cID]->Remove(eID);
         m_entities[eID].m_cMask.reset(cID);
 
+        ComponentEvent data;
+
         T* component = static_cast<T*>(m_pools[cID + type]->Get(eID));
-        componentRemovedEvent.component = (Component*) component;
-        componentRemovedEvent.componentID = cID + type;
-        componentRemovedEvent();
+        data.component = (Component*) component;
+        data.componentID = cID + type;
+        componentRemovedEvent(&data);
 
         component->m_valid = false;
 

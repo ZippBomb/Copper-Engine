@@ -51,11 +51,11 @@ namespace Copper {
 
         // Engine Events
 
-        SimpleEvent postInitEvent;
-        SimpleEvent updateEvent;
-        SimpleEvent uiUpdateEvent;
-        Event preShutdownEvent;
-        SimpleEvent postShutdownEvent;
+        Event<void> postInitEvent;
+        Event<void> updateEvent;
+        Event<void> uiUpdateEvent;
+        Event<void> preShutdownEvent;
+        Event<void> postShutdownEvent;
 
         // Helper func to get the Window without macros everywhere
         Window& GetWindow() {
@@ -73,8 +73,8 @@ namespace Copper {
     };
     EngineData data;
 
-    bool OnWindowClose(const Event& e);
-    bool OnWindowResize(const Event& e);
+    bool OnWindowClose(const void* unused);
+    bool OnWindowResize(const void* unused);
 
     void EngineInitialize() {
 
@@ -131,7 +131,7 @@ namespace Copper {
         LogStatus("Copper-Engine initialized.");
 
         data.engineState = EngineState::PostInitialization;
-        data.postInitEvent();
+        data.postInitEvent(nullptr);
 
     }
     void EngineRun() {
@@ -165,7 +165,7 @@ namespace Copper {
             data.scene.Update(data.deltaTime);
             data.fbo.Unbind();
 
-            data.updateEvent();
+            data.updateEvent(nullptr);
 
             Renderer::EndFrame();
             RendererAPI::ResizeViewport(data.GetWindow().GetSize());
@@ -177,7 +177,7 @@ namespace Copper {
             CUP_START_FRAME("UI");
 
             data.mainUIContext.Begin();
-            data.uiUpdateEvent();
+            data.uiUpdateEvent(nullptr);
             data.mainUIContext.End();
 
             CUP_END_FRAME();
@@ -209,19 +209,19 @@ namespace Copper {
 
         LogStatus("Copper-Engine shut down.");
 
-        data.postShutdownEvent();
+        data.postShutdownEvent(nullptr);
 
     }
 
     EngineState GetEngineState() { return data.engineState; }
 
-    bool OnWindowClose(const Event& e) {
+    bool OnWindowClose(const void* unused) {
 
         CUP_FUNCTION();
 
         LogStatus("Window close event has been attempted.");
 
-        if (!data.preShutdownEvent()) {
+        if (!data.preShutdownEvent(nullptr)) {
 
             LogStatus("Window close has been blocked.");
             return false;
@@ -232,7 +232,7 @@ namespace Copper {
         return true;
 
     }
-    bool OnWindowResize(const Event& e) {
+    bool OnWindowResize(const void* data) {
 
         CUP_FUNCTION();
 
@@ -249,13 +249,13 @@ namespace Copper {
 
     // Engine Events
 
-    SimpleEvent& GetPostInitEvent() { return data.postInitEvent; }
+    Event<void>& GetPostInitEvent() { return data.postInitEvent; }
 
-    SimpleEvent& GetUpdateEvent() { return data.updateEvent; }
-    SimpleEvent& GetUIUpdateEvent() { return data.uiUpdateEvent; }
+    Event<void>& GetUpdateEvent() { return data.updateEvent; }
+    Event<void>& GetUIUpdateEvent() { return data.uiUpdateEvent; }
 
-    Event& GetPreShutdownEvent() { return data.preShutdownEvent; }
-    SimpleEvent& GetPostShutdownEvent() { return data.postShutdownEvent; }
+    Event<void>& GetPreShutdownEvent() { return data.preShutdownEvent; }
+    Event<void>& GetPostShutdownEvent() { return data.postShutdownEvent; }
 
     // Game
 

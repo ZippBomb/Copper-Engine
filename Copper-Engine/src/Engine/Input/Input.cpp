@@ -4,7 +4,7 @@
 #include "Engine/Core/Engine.h"
 #include "Engine/Core/Window.h"
 
-#include "Engine/Events/MouseEvent.h"
+#include "Engine/Events/InputEvents.h"
 
 #include <portable-file-dialogs.h>
 
@@ -24,12 +24,12 @@ namespace Copper::Input {
     Vector2I prevCursorPosition;
     Vector2I cursorMotion;
 
-    bool OnKeyPressed(const Event& e);
-    bool OnKeyReleased(const Event& e);
+    bool OnKeyPressed(const KeyEvent* e);
+    bool OnKeyReleased(const KeyEvent* e);
 
-    bool OnButtonPressed(const Event& e);
-    bool OnButtonReleased(const Event& e);
-    bool OnMouseMove(const Event& e);
+    bool OnButtonPressed(const MouseEvent* e);
+    bool OnButtonReleased(const MouseEvent* e);
+    bool OnMouseMove(const MouseEvent* e);
 
     void Initialize(Window* win) {
 
@@ -94,63 +94,53 @@ namespace Copper::Input {
 
     }
 
-    bool OnKeyPressed(const Event& e) {
+    bool OnKeyPressed(const KeyEvent* data) {
 
         CUP_FUNCTION();
 
-        const KeyEvent& event = static_cast<const KeyEvent&>(e);
-
-        keyStates[event.key] = KeyState::Pressed;
-        keysToUpdate.push_back(event.key);
+        keyStates[data->key] = KeyState::Pressed;
+        keysToUpdate.push_back(data->key);
 
         return true;
 
     }
-    bool OnKeyReleased(const Event& e) {
+    bool OnKeyReleased(const KeyEvent* data) {
 
         CUP_FUNCTION();
 
-        const KeyEvent& event = static_cast<const KeyEvent&>(e);
-
-        keyStates[event.key] = KeyState::Released;
-        keysToUpdate.push_back(event.key);
+        keyStates[data->key] = KeyState::Released;
+        keysToUpdate.push_back(data->key);
 
         return true;
 
     }
 
-    bool OnButtonPressed(const Event& e) {
+    bool OnButtonPressed(const MouseEvent* data) {
 
         CUP_FUNCTION();
 
-        const MouseEvent& event = static_cast<const MouseEvent&>(e);
-
-        keyStates[event.button] = KeyState::Pressed;
-        keysToUpdate.push_back(event.button);
+        keyStates[data->button] = KeyState::Pressed;
+        keysToUpdate.push_back(data->button);
 
         return true;
 
     }
-    bool OnButtonReleased(const Event& e) {
+    bool OnButtonReleased(const MouseEvent* data) {
 
         CUP_FUNCTION();
 
-        const MouseEvent& event = static_cast<const MouseEvent&>(e);
-
-        keyStates[event.button] = KeyState::Released;
-        keysToUpdate.push_back(event.button);
+        keyStates[data->button] = KeyState::Released;
+        keysToUpdate.push_back(data->button);
 
         return true;
 
     }
-    bool OnMouseMove(const Event& e) {
+    bool OnMouseMove(const MouseEvent* data) {
 
         CUP_FUNCTION();
 
-        const MouseEvent& event = static_cast<const MouseEvent&>(e);
-
-        cursorMotion = event.mouseCoords - prevCursorPosition;
-        prevCursorPosition = event.mouseCoords;
+        cursorMotion = data->position - prevCursorPosition;
+        prevCursorPosition = data->position;
 
         return true;
 

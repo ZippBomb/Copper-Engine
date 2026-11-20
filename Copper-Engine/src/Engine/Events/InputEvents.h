@@ -6,13 +6,16 @@
 
 namespace Copper {
 
-    class KeyEvent : public Event {
-
-    public:
-        KeyEvent() = default;
-        KeyEvent(KeyCode key) : key(key) {}
+    struct KeyEvent {
 
         KeyCode key = KeyCode::None;
+
+    };
+
+    struct MouseEvent {
+
+        Vector2I position = Vector2I::zero;
+        KeyCode button = KeyCode::None;
 
     };
 

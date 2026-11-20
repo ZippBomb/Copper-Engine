@@ -1,5 +1,5 @@
 OS = linux
-CONFIGURATION = Debug
+CONFIGURATION = Release
 BUILD_DIR = Build/$(OS)-x86_64-$(CONFIGURATION)
 INSTALL_PREFIX = /usr
 

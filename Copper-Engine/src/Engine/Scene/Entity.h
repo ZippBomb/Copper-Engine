@@ -24,7 +24,7 @@ namespace Copper {
         bool operator!=(const Entity& other) const { return !(*this == other); }
         bool operator!=(InternalEntity* other) const { return !(*this == other); }
 
-        InternalEntity* operator->();
+        InternalEntity* operator->() const;
 
         operator InternalEntity*() const;
 

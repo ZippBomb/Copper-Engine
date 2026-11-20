@@ -104,96 +104,60 @@ namespace Copper {
 
         glfwSetWindowCloseCallback(WINDOW, [](GLFWwindow* window) {
 
-            WindowData* data = GETWINDATA;
+            WindowData* winData = GETWINDATA;
 
-            data->windowCloseEvent();
+            winData->windowCloseEvent(nullptr);
 
         });
         glfwSetWindowFocusCallback(WINDOW, [](GLFWwindow* window, int32 focused) {
 
-            WindowData* data = GETWINDATA;
+            WindowData* winData = GETWINDATA;
+            WindowFocusedEvent data;
 
-            data->focused = focused;
-
-            data->windowFocusedEvent.focused = focused;
-            data->windowFocusedEvent();
+            data.focused = winData->focused = focused;
+            winData->windowFocusedEvent(&data);
 
         });
         glfwSetWindowSizeCallback(WINDOW, [](GLFWwindow* window, int32 width, int32 height) {
 
-            WindowData* data = GETWINDATA;
+            WindowData* winData = GETWINDATA;
+            WindowResizeEvent data;
 
-            data->size.x = width;
-            data->size.y = height;
-
-            data->windowResizeEvent.width = width;
-            data->windowResizeEvent.height = height;
-
-            data->windowResizeEvent();
+            data.width = winData->size.x = width;
+            data.height = winData->size.y = height;
+            winData->windowResizeEvent(&data);
 
         });
 
         glfwSetKeyCallback(WINDOW, [](GLFWwindow* window, int32 key, int32 scancode, int32 action, int32 mods) {
 
-            WindowData* data = GETWINDATA;
+            WindowData* winData = GETWINDATA;
+            KeyEvent data;
+
+            data.key = static_cast<KeyCode>(key);
 
             switch (action) {
 
-            case GLFW_PRESS:
-            {
-
-                data->keyPressedEvent.key = (KeyCode) key;
-                data->keyPressedEvent();
-
-                break;
-
-            }
-            case GLFW_REPEAT:
-            {
-
-                data->keyRepeatEvent.key = (KeyCode) key;
-                data->keyRepeatEvent();
-
-                break;
-
-            }
-            case GLFW_RELEASE:
-            {
-
-                data->keyReleasedEvent.key = (KeyCode) key;
-                data->keyReleasedEvent();
-
-                break;
-
-            }
+            case GLFW_PRESS: winData->keyPressedEvent(&data); break;
+            case GLFW_REPEAT: winData->keyRepeatEvent(&data); break;
+            case GLFW_RELEASE: winData->keyReleasedEvent(&data); break;
+            default: break;
 
             }
 
         });
         glfwSetMouseButtonCallback(WINDOW, [](GLFWwindow* window, int32 button, int32 action, int32 mods) {
 
-            WindowData* data = GETWINDATA;
+            WindowData* winData = GETWINDATA;
+            MouseEvent data;
 
             uint16 keycode = static_cast<uint16>(KeyCode::Mouse0) + button;
+            data.button = static_cast<KeyCode>(keycode);
 
             switch (action) {
 
-            case GLFW_PRESS: {
-
-                data->mouseButtonPressedEvent.button = static_cast<KeyCode>(keycode);
-                data->mouseButtonPressedEvent();
-
-                break;
-
-            }
-            case GLFW_RELEASE: {
-
-                data->mouseButtonReleasedEvent.button = static_cast<KeyCode>(keycode);
-                data->mouseButtonReleasedEvent();
-
-                break;
-
-            }
+            case GLFW_PRESS: winData->mouseButtonPressedEvent(&data); break;
+            case GLFW_RELEASE: winData->mouseButtonReleasedEvent(&data); break;
             default: break;
 
             }
@@ -202,11 +166,12 @@ namespace Copper {
 
         glfwSetCursorPosCallback(WINDOW, [](GLFWwindow* window, double x, double y) {
 
-            WindowData* data = GETWINDATA;
+            WindowData* winData = GETWINDATA;
+            MouseEvent data;
 
-            data->mouseMoveEvent.mouseCoords.x = (int32) x;
-            data->mouseMoveEvent.mouseCoords.y = (int32) y;
-            data->mouseMoveEvent();
+            data.position.x = static_cast<int32>(x);
+            data.position.y = static_cast<int32>(y);
+            winData->mouseMoveEvent(&data);
 
         });
 

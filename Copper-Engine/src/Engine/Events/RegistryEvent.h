@@ -6,17 +6,17 @@
 
 namespace Copper {
 
-    class EntityEvent : public Event {
+    class Component;
 
-    public:
+    struct EntityEvent {
+
         Entity entity;
 
     };
 
-    class ComponentEvent : public Event {
+    struct ComponentEvent {
 
-    public:
-        class Component* component = nullptr;
+        Component* component = nullptr;
         int32 componentID = 0;
 
     };

@@ -3,8 +3,7 @@
 #include "Engine/Core/Core.h"
 
 #include "Engine/Events/WindowEvent.h"
-#include "Engine/Events/KeyEvent.h"
-#include "Engine/Events/MouseEvent.h"
+#include "Engine/Events/InputEvents.h"
 
 namespace Copper {
 
@@ -17,17 +16,17 @@ namespace Copper {
 
         bool focused = true;
 
-        Event windowCloseEvent;
-        WindowFocusedEvent windowFocusedEvent;
-        WindowResizeEvent windowResizeEvent;
+        Event<void> windowCloseEvent;
+        Event<WindowFocusedEvent> windowFocusedEvent;
+        Event<WindowResizeEvent> windowResizeEvent;
 
-        KeyEvent keyPressedEvent;
-        KeyEvent keyRepeatEvent;
-        KeyEvent keyReleasedEvent;
+        Event<KeyEvent> keyPressedEvent;
+        Event<KeyEvent> keyRepeatEvent;
+        Event<KeyEvent> keyReleasedEvent;
 
-        MouseEvent mouseMoveEvent;
-        MouseEvent mouseButtonPressedEvent;
-        MouseEvent mouseButtonReleasedEvent;
+        Event<MouseEvent> mouseMoveEvent;
+        Event<MouseEvent> mouseButtonPressedEvent;
+        Event<MouseEvent> mouseButtonReleasedEvent;
 
         WindowData() = default;
 
@@ -75,17 +74,17 @@ namespace Copper {
 
         // Events
 
-        inline Event& GetWindowCloseEvent() { return m_data.windowCloseEvent; };
-        inline WindowFocusedEvent& GetWindowFocusedEvent() { return m_data.windowFocusedEvent; };
-        inline WindowResizeEvent& GetWindowResizeEvent() { return m_data.windowResizeEvent; };
+        inline Event<void>& GetWindowCloseEvent() { return m_data.windowCloseEvent; };
+        inline Event<WindowFocusedEvent>& GetWindowFocusedEvent() { return m_data.windowFocusedEvent; };
+        inline Event<WindowResizeEvent>& GetWindowResizeEvent() { return m_data.windowResizeEvent; };
 
-        inline KeyEvent& GetKeyPressedEvent() { return m_data.keyPressedEvent; }
-        inline KeyEvent& GetKeyRepeatEvent() { return m_data.keyRepeatEvent; }
-        inline KeyEvent& GetKeyReleasedEvent() { return m_data.keyReleasedEvent; }
+        inline Event<KeyEvent>& GetKeyPressedEvent() { return m_data.keyPressedEvent; }
+        inline Event<KeyEvent>& GetKeyRepeatEvent() { return m_data.keyRepeatEvent; }
+        inline Event<KeyEvent>& GetKeyReleasedEvent() { return m_data.keyReleasedEvent; }
 
-        inline MouseEvent& GetMouseMoveEvent() { return m_data.mouseMoveEvent; }
-        inline MouseEvent& GetMouseButtonPressedEvent() { return m_data.mouseButtonPressedEvent; }
-        inline MouseEvent& GetMouseButtonReleasedEvent() { return m_data.mouseButtonReleasedEvent; }
+        inline Event<MouseEvent>& GetMouseMoveEvent() { return m_data.mouseMoveEvent; }
+        inline Event<MouseEvent>& GetMouseButtonPressedEvent() { return m_data.mouseButtonPressedEvent; }
+        inline Event<MouseEvent>& GetMouseButtonReleasedEvent() { return m_data.mouseButtonReleasedEvent; }
 
     private:
         WindowData m_data;

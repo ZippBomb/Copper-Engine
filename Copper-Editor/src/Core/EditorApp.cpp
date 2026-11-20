@@ -135,13 +135,13 @@ namespace Editor {
     void StartEditorRuntime();
     void StopEditorRuntime();
 
-    bool OnKeyPressed(const Event& e);
-    bool OnWindowClose(const Event& e);
-    bool OnWindowFocused(const Event& e);
+    bool OnKeyPressed(const KeyEvent* data);
+    bool OnWindowClose(const void* unused);
+    bool OnWindowFocused(const WindowFocusedEvent* data);
 
-    bool OnEntityRemoved(const Event& e);
+    bool OnEntityRemoved(const EntityEvent* data);
 
-    void Initialize() {
+    bool Initialize(const void*) {
 
         CUP_FUNCTION();
 
@@ -153,7 +153,7 @@ namespace Editor {
         GetMainUIContext().SetDefaultFont(ResourceDirectory() / "assets/Fonts/IBMPlexMono-Medium.ttf");
 
         data.scene = GetScene();
-        data.scene->GetRegistry().AddEntityRemovedEventFunc(OnEntityRemoved);
+        data.scene->GetRegistry().entityRemovedEvent += OnEntityRemoved;
 
         data.viewport.Initialize();
         data.fileBrowser.Initialize();
@@ -176,8 +176,10 @@ namespace Editor {
 
         LogStatus("Copper-Editor initialized.");
 
+        return false;
+
     }
-    void Shutdown() {
+    bool Shutdown(const void*) {
 
         CUP_FUNCTION();
 
@@ -189,6 +191,8 @@ namespace Editor {
         SaveEditorData();
 
         LogStatus("Copper-Editor shut down.");
+
+        return false;
 
     }
 
@@ -275,7 +279,7 @@ namespace Editor {
 
     }
 
-    void Update() {
+    bool Update(const void*) {
 
         CUP_FUNCTION();
         CUP_START_FRAME("Editor");
@@ -288,8 +292,10 @@ namespace Editor {
 
         CUP_END_FRAME();
 
+        return false;
+
     }
-    void UIUpdate() {
+    bool UIUpdate(const void*) {
         
         CUP_START_FRAME("Editor UI");
 
@@ -319,6 +325,8 @@ namespace Editor {
         ImGui::End(); //Dockspace
 
         CUP_END_FRAME();
+
+        return false;
 
     }
 
@@ -787,7 +795,7 @@ namespace Editor {
 
     }
 
-    bool OnKeyPressed(const Event& e) {
+    bool OnKeyPressed(const KeyEvent* eventData) {
 
         CUP_FUNCTION();
 
@@ -797,9 +805,7 @@ namespace Editor {
 
         bool rightClick = Input::GetKeyState(KeyCode::Mouse1) == KeyState::Down;
 
-        KeyEvent event = *(KeyEvent*) &e;
-
-        switch (event.key) {
+        switch (eventData->key) {
 
             case KeyCode::S: {
 
@@ -905,7 +911,7 @@ namespace Editor {
         return true;
 
     }
-    bool OnWindowClose(const Event& e) {
+    bool OnWindowClose(const void* unused) {
 
         CUP_FUNCTION();
 
@@ -931,12 +937,11 @@ namespace Editor {
         }
 
     }
-    bool OnWindowFocused(const Event& e) {
+    bool OnWindowFocused(const WindowFocusedEvent* eventData) {
 
         CUP_FUNCTION();
 
-        const WindowFocusedEvent& event = static_cast<const WindowFocusedEvent&>(e);
-        if (!event.focused || !data.project.ShouldRebuild()) return true;
+        if (!eventData->focused || !data.project.ShouldRebuild()) return true;
 
         data.project.Build();
 
@@ -944,14 +949,13 @@ namespace Editor {
 
     }
 
-    bool OnEntityRemoved(const Event& e) {
+    bool OnEntityRemoved(const EntityEvent* eventData) {
 
         CUP_FUNCTION();
 
         if (Properties::GetSelectedData().type != SelectedData::Type::Entity) return true;
 
-        EntityEvent* event = (EntityEvent*) &e;
-        if (Properties::GetSelectedData().entity == event->entity)
+        if (Properties::GetSelectedData().entity == eventData->entity)
             Properties::ClearSelectedData();
 
         return true;

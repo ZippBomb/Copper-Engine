@@ -4,20 +4,13 @@
 
 namespace Copper {
 
-    class WindowFocusedEvent : public Event {
-
-    public:
-        WindowFocusedEvent() = default;
+    struct WindowFocusedEvent {
 
         bool focused = false;
 
     };
 
-    class WindowResizeEvent : public Event {
-
-    public:
-        WindowResizeEvent() = default;
-        WindowResizeEvent(uint32 width, uint32 height) : width(width), height(height) {}
+    struct WindowResizeEvent {
 
         uint32 width = 0;
         uint32 height = 0;
