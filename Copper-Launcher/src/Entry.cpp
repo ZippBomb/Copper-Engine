@@ -57,7 +57,7 @@ void GetResourceDirectory() {
     resourceDirectory = tmp;
 
 #ifdef CU_LINUX
-    if (std::filesystem::exists(dataDirectory / "assets")) return;
+    if (std::filesystem::exists(resourceDirectory / "assets")) return;
     resourceDirectory = LAUNCHER_DATA_DIRECTORY;
 #endif
 

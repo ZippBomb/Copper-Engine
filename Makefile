@@ -54,7 +54,8 @@ launcher: CMake
 	@python scripts/post_build.py launcher $(CONFIGURATION) $(OS)
 
 scriptapi: CMake
-	@${MAKE} --no-print-directory -C Copper-ScriptingAPI -f Makefile config=$(SCRIPTING_API_CONFIG)
+	@export PATH="$(CURDIR)/Copper-Engine/lib/mono/build/bin:$$PATH" && \
+	${MAKE} --no-print-directory -C Copper-ScriptingAPI -f Makefile config=$(SCRIPTING_API_CONFIG)
 apibinder: CMake
 	@${MAKE} --no-print-directory -C CMake/$(CONFIGURATION)/Copper-APIBinder -f Makefile
 bindapi: CMake
@@ -82,7 +83,7 @@ copyfiles:
 
 clean:
 	@${MAKE} --no-print-directory -C CMake/$(CONFIGURATION) -f Makefile clean
-	@${MAKE} --no-print-directory -C Copper-Engine/lib/PhysX/physx/compiler/linux-gcc-$(PHYSX_CONFIG) -f Makefile clean
+	@${MAKE} --no-print-directory -C Copper-Engine/lib/PhysX/physx/compiler/linux-gcc-cpu-only-$(PHYSX_CONFIG) -f Makefile clean
 	@rm -rf Build
 	@rm -rf CMake
 	@rm -f Copper-Engine/lib/.stamp
