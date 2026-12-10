@@ -1,1 +1,6 @@
+# Build files
+[Cc][Mm]ake/
+[Bb]uild/
 
+# Compile commands, for neovim users (ME :3)
+compile_commands.json
