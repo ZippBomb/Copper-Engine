@@ -2,6 +2,8 @@
 
 #include "Engine/Core/Window.h"
 
+#include "Engine/Renderer/Renderer.h"
+
 #include <optional>
 
 namespace Copper {
@@ -14,6 +16,8 @@ namespace Copper {
 
         window = Window("Copper-Engine", 1280, 720);
 
+        Renderer::Initialize();
+
     }
     void Engine::Run() {
 
@@ -24,6 +28,7 @@ namespace Copper {
         while (!GetWindow()->ShouldClose()) {
 
             GetWindow()->Update();
+            Renderer::Render();
 
         }
 
@@ -31,6 +36,8 @@ namespace Copper {
     void Engine::Shutdown() {
 
         Log("Engine shutdown");
+
+        GetWindow()->Shutdown();
 
     }
 

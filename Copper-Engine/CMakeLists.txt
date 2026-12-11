@@ -3,7 +3,7 @@ message(STATUS "BUILDING Copper-Engine")
 
 list(APPEND defines ${BASE_DEFINES} CU_ENGINE)
 
-list(APPEND includeDirs lib/spdlog lib/glfw/include)
+list(APPEND includeDirs lib/spdlog lib/glfw/include lib/GLAD/include)
 
 # Core
 
@@ -12,8 +12,11 @@ add_library(Copper-Engine STATIC)
 # Source files
 
 add_subdirectory(src/Engine/Core)
+add_subdirectory(src/Engine/Renderer)
 
+# NOTE: Temporary for the time being, until we support more platforms
 add_subdirectory(src/Platform/GLFW)
+add_subdirectory(src/Platform/OpenGL)
 
 # Target config
 
@@ -30,5 +33,6 @@ set(GLFW_BUILD_TESTS OFF CACHE BOOL "" FORCE)
 set(GLFW_BUILD_DOCS OFF CACHE BOOL "" FORCE)
 
 add_subdirectory(lib/glfw)
+add_subdirectory(lib/GLAD)
 
-target_link_libraries(Copper-Engine PRIVATE glfw)
+target_link_libraries(Copper-Engine PRIVATE glfw GLAD)
