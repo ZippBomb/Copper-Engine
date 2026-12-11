@@ -4,6 +4,8 @@
 
 namespace Copper {
 
+    class Window;
+
     class Engine {
 
     public:
@@ -12,6 +14,8 @@ namespace Copper {
         static void Initialize();
         static void Run();
         static void Shutdown();
+
+        static Window* GetWindow();
 
     };
 

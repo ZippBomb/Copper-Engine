@@ -3,7 +3,7 @@ message(STATUS "BUILDING Copper-Engine")
 
 list(APPEND defines ${BASE_DEFINES} CU_ENGINE)
 
-list(APPEND includeDirs lib/spdlog)
+list(APPEND includeDirs lib/spdlog lib/glfw/include)
 
 # Core
 
@@ -13,9 +13,22 @@ add_library(Copper-Engine STATIC)
 
 add_subdirectory(src/Engine/Core)
 
+add_subdirectory(src/Platform/GLFW)
+
 # Target config
 
 set_target_properties(Copper-Engine PROPERTIES ARCHIVE_OUTPUT_DIRECTORY "${PROJECT_SOURCE_DIR}/Build/${BUILD_NAME}/Copper-Engine")
 
 target_include_directories(Copper-Engine PRIVATE src ${includeDirs})
 target_compile_definitions(Copper-Engine PRIVATE ${defines})
+
+# Libraries
+
+set(GLFW_INSTALL OFF CACHE BOOL "" FORCE)
+set(GLFW_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
+set(GLFW_BUILD_TESTS OFF CACHE BOOL "" FORCE)
+set(GLFW_BUILD_DOCS OFF CACHE BOOL "" FORCE)
+
+add_subdirectory(lib/glfw)
+
+target_link_libraries(Copper-Engine PRIVATE glfw)
