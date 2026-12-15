@@ -3,7 +3,7 @@ message(STATUS "BUILDING Copper-Engine")
 
 list(APPEND defines ${BASE_DEFINES} CU_ENGINE)
 
-list(APPEND includeDirs lib/spdlog lib/glfw/include lib/GLAD/include)
+list(APPEND includeDirs lib/spdlog lib/glfw/include lib/GLAD/include lib/GLM/include)
 
 # Core
 
@@ -13,6 +13,7 @@ add_library(Copper-Engine STATIC)
 
 add_subdirectory(src/Engine/Core)
 add_subdirectory(src/Engine/Renderer)
+add_subdirectory(src/Engine/Utilities)
 
 # NOTE: Temporary for the time being, until we support more platforms
 add_subdirectory(src/Platform/GLFW)

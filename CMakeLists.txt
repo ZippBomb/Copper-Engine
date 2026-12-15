@@ -5,6 +5,8 @@ message(STATUS "Building Copper-Engine (${CMAKE_BUILD_TYPE})")
 
 # Base config
 
+set(CMAKE_CXX_STANDARD 17)
+
 list(APPEND BASE_DEFINES CU_CMAKE)
 
 if (CMAKE_SYSTEM_NAME STREQUAL "Linux")
