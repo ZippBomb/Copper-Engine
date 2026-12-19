@@ -17,10 +17,10 @@ namespace Copper {
 
     static float vertices[] = {
 
-        -0.5f,  0.5f, 0.0f,
-         0.5f,  0.5f, 0.0f,
-         0.5f, -0.5f, 0.0f,
-        -0.5f, -0.5f, 0.0f,
+        -0.5f,  0.5f, 0.0f, 1.0f, 0.0f, 0.0f,
+         0.5f,  0.5f, 0.0f, 0.0f, 1.0f, 0.0f,
+         0.5f, -0.5f, 0.0f, 0.0f, 0.0f, 1.0f,
+        -0.5f, -0.5f, 0.0f, 1.0f, 1.0f, 0.0f,
 
     };
     static uint32 indices[] = {
@@ -38,7 +38,7 @@ namespace Copper {
         
         vao->Bind();
 
-        vbo = VertexBuffer(vertices, sizeof(vertices), { ElementType::Vec3 });
+        vbo = VertexBuffer(vertices, sizeof(vertices), { ElementType::Vec3, ElementType::Vec3 });
         vao->SetVertexBuffer(&vbo.value());
 
         ibo = IndexBuffer(indices, sizeof(indices));
