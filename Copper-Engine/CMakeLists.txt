@@ -58,7 +58,7 @@ set(GLFW_BUILD_DOCS OFF CACHE BOOL "" FORCE)
 set(ENV{PKG_CONFIG_PATH} "{PROJECT_SOURCE_DIR}/Copper-Engine/lib/mono/build/lib/pkgconfig:$ENV{PKG_CONFIG_PATH}")
 find_package(PkgConfig REQUIRED)
 
-pkg_check_modules(MONO REQUIRED IMPORTED_TARGET mono-2)
+pkg_check_modules(MONO REQUIRED IMPORTED_TARGET GLOBAL mono-2)
 
 add_subdirectory(lib/GLFW)
 add_subdirectory(lib/GLAD)

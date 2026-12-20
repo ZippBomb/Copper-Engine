@@ -6,7 +6,7 @@ BUILD_DIR = Build/$(BUILD_NAME)
 CMAKE_BUILD_DIR = CMake/$(CONFIGURATION)
 INSTALL_PREFIX = /usr
 
-PROJECT_FILES = VERSION Makefile CMakeLists.txt Copper-Engine/CMakeLists.txt Copper-Editor/CMakeLists.txt Copper-Launcher/CMakeLists.txt Copper-APIBinder/CMakeLists.txt Copper-ScriptingAPI/premake5.lua Copper-ScriptingAPI/workspace.lua
+PROJECT_FILES = VERSION Makefile CMakeLists.txt Copper-Engine/CMakeLists.txt Copper-Editor/CMakeLists.txt Copper-Launcher/CMakeLists.txt Copper-APIBinder/CMakeLists.txt Copper-ScriptingAPI/CMakeLists.txt
 
 ENGINE = $(BUILD_DIR)/Copper-Engine/libCopper-Engine.a
 EDITOR = $(BUILD_DIR)/Copper-Editor/Copper-Editor
@@ -55,8 +55,7 @@ launcher: CMake
 	@python scripts/post_build.py launcher $(CONFIGURATION) $(SYSTEM)
 
 scripting-api: CMake
-	@export PATH="$(CURDIR)/Copper-Engine/lib/mono/build/bin:$$PATH" && \
-	${MAKE} --no-print-directory -C Copper-ScriptingAPI -f Makefile config=$(SCRIPTING_API_CONFIG)
+	@${MAKE} --no-print-directory -C CMake/$(CONFIGURATION)/Copper-ScriptingAPI -f Makefile
 
 api-binder: CMake
 	@${MAKE} --no-print-directory -C CMake/$(CONFIGURATION)/Copper-APIBinder -f Makefile
@@ -102,8 +101,6 @@ CMake: $(PROJECT_FILES)
 	@cmake . -B CMake/$(CONFIGURATION) -DCMAKE_BUILD_TYPE=$(CONFIGURATION) -DCMAKE_INSTALL_PREFIX=$(INSTALL_PREFIX) -DCMAKE_EXPORT_COMPILE_COMMANDS=1
 	@rm -f compile_commands.json
 	@ln -s CMake/$(CONFIGURATION)/compile_commands.json compile_commands.json
-	@echo ""
-	@./Copper-Editor/assets/util/premake/premake5 --file=Copper-ScriptingAPI/workspace.lua gmake2
 
 # Build targets
 

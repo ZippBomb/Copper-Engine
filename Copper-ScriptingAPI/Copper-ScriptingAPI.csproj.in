@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <TargetFramework>@COPPER_DOTNET_VERSION@</TargetFramework>
+        <AssemblyName>Copper-ScriptingAPI</AssemblyName>
+        <RootNamespace>Copper</RootNamespace>
+        <Version>@PROJECT_VERSION@</Version>
+        <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+        <Nullable>disable</Nullable>
+        <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+        <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+        <OutputPath>@OUTPUT_PATH@/</OutputPath>
+    </PropertyGroup>
+    <ItemGroup>
+        <Compile Include="@SCRIPT_API_SRC_DIR@/**/*.cs" />
+    </ItemGroup>
+</Project>

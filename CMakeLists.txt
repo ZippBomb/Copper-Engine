@@ -33,6 +33,7 @@ set(BUILD_NAME ${SYSTEM}-x86_64-${CMAKE_BUILD_TYPE})
 
 add_subdirectory(Copper-Engine)
 add_subdirectory(Copper-Editor)
+add_subdirectory(Copper-ScriptingAPI)
 add_subdirectory(Copper-Launcher)
 
 add_subdirectory(Copper-APIBinder)

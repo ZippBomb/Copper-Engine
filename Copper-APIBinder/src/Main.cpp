@@ -50,7 +50,7 @@ namespace APIBinder {
 
         }
 
-        std::cout << "\nRunning Copper Scripting API Binder\n\n";
+        std::cout << "\nRunning Copper-ScriptingAPI Binder\n\n";
 
         // Setup
 
