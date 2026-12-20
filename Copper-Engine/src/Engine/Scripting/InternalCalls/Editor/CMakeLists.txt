@@ -1,4 +1,1 @@
-list(APPEND icallEditorSources Editor.cs.cpp)
-list(TRANSFORM icallEditorSources PREPEND src/Engine/Scripting/InternalCalls/Editor/)
-
-list(APPEND sources ${icallEditorSources})
+target_sources(Copper-Engine PRIVATE Editor.cs.cpp)

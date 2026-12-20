@@ -1,1 +1,1 @@
-list(APPEND sources src/Viewport/SceneCamera.h src/Viewport/SceneCamera.cpp)
+target_sources(Copper-Editor PRIVATE SceneCamera.cpp)

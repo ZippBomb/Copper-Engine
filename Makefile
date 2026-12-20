@@ -1,6 +1,9 @@
-OS = linux
-CONFIGURATION = Release
-BUILD_DIR = Build/$(OS)-x86_64-$(CONFIGURATION)
+SYSTEM = linux
+CONFIGURATION = Debug
+BUILD_NAME = $(SYSTEM)-x86_64-$(CONFIGURATION)
+
+BUILD_DIR = Build/$(BUILD_NAME)
+CMAKE_BUILD_DIR = CMake/$(CONFIGURATION)
 INSTALL_PREFIX = /usr
 
 PROJECT_FILES = VERSION Makefile CMakeLists.txt Copper-Engine/CMakeLists.txt Copper-Editor/CMakeLists.txt Copper-Launcher/CMakeLists.txt Copper-APIBinder/CMakeLists.txt Copper-ScriptingAPI/premake5.lua Copper-ScriptingAPI/workspace.lua
@@ -35,12 +38,9 @@ export CMAKE_POLICY_VERSION_MINIMUM=3.5
 
 all: $(LAUNCHER)
 
-## Higher level targets
-
-projects: CMake
-
 # Build targets
 
+projects: CMake
 libraries: Copper-Engine/lib/.stamp
 
 engine: Copper-Engine/lib/.stamp
@@ -48,20 +48,18 @@ engine: Copper-Engine/lib/.stamp
 
 editor: Copper-Engine/lib/.stamp CMake 
 	@${MAKE} --no-print-directory -C CMake/$(CONFIGURATION)/Copper-Editor -f Makefile
-	@python scripts/post_build.py editor $(CONFIGURATION) $(OS)
+	@python scripts/post_build.py editor $(CONFIGURATION) $(SYSTEM)
+
 launcher: CMake
 	@${MAKE} --no-print-directory -C CMake/$(CONFIGURATION)/Copper-Launcher -f Makefile
-	@python scripts/post_build.py launcher $(CONFIGURATION) $(OS)
+	@python scripts/post_build.py launcher $(CONFIGURATION) $(SYSTEM)
 
-scriptapi: CMake
+scripting-api: CMake
 	@export PATH="$(CURDIR)/Copper-Engine/lib/mono/build/bin:$$PATH" && \
 	${MAKE} --no-print-directory -C Copper-ScriptingAPI -f Makefile config=$(SCRIPTING_API_CONFIG)
-apibinder: CMake
+
+api-binder: CMake
 	@${MAKE} --no-print-directory -C CMake/$(CONFIGURATION)/Copper-APIBinder -f Makefile
-bindapi: CMake
-	@cp $(SCRIPTING_API) $(CURDIR)/Copper-Editor/assets
-	@$(API_BINDER) $(CURDIR)/Copper-Editor
-	@touch Copper-APIBinder/.stamp
 
 install:
 	@cmake --install CMake/$(CONFIGURATION)
@@ -74,12 +72,17 @@ run:
 run-editor:
 	@./$(EDITOR) $(EDITOR_ARGS)
 
+bindapi: CMake
+	@cp $(SCRIPTING_API) $(CURDIR)/Copper-Editor/assets
+	@$(API_BINDER) $(CURDIR)/Copper-Editor
+	@touch Copper-APIBinder/.stamp
+
 # Util
 
 copyfiles:
-	@python scripts/post_build.py libraries $(CONFIGURATION) $(OS)
-	@python scripts/post_build.py editor $(CONFIGURATION) $(OS)
-	@python scripts/post_build.py launcher $(CONFIGURATION) $(OS)
+	@python scripts/post_build.py libraries $(CONFIGURATION) $(SYSTEM)
+	@python scripts/post_build.py editor $(CONFIGURATION) $(SYSTEM)
+	@python scripts/post_build.py launcher $(CONFIGURATION) $(SYSTEM)
 
 clean:
 	@${MAKE} --no-print-directory -C CMake/$(CONFIGURATION) -f Makefile clean
@@ -108,5 +111,5 @@ Copper-Engine/lib/.stamp:
 	@${MAKE} --no-print-directory -C Copper-Engine/lib/PhysX/physx/compiler/linux-gcc-cpu-only-$(PHYSX_CONFIG) -f Makefile
 	@${MAKE} --no-print-directory -C Copper-Engine/lib/mono -f Makefile
 	@${MAKE} --no-print-directory -C Copper-Engine/lib/mono -f Makefile install
-	@python scripts/post_build.py libraries $(CONFIGURATION) $(OS)
+	@python scripts/post_build.py libraries $(CONFIGURATION) $(SYSTEM)
 	@touch Copper-Engine/lib/.stamp

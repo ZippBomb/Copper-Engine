@@ -17,7 +17,7 @@
                                    friend void Editor::SceneSerializer::DeserializeEntityComponents(Copper::InternalEntity*, const YAML::Node&);\
                                    friend void Editor::SceneSerializer::DeserializeEntityTransform(Copper::InternalEntity**, const YAML::Node&);\
                                    friend void Editor::CopyToClipboard(Copper::InternalEntity*);
-#elif
+#else
 #define COMPONENT_FORWARD_DECL()
 #define COMPONENT_FRIEND_CLASSES() friend class Scene
 #endif

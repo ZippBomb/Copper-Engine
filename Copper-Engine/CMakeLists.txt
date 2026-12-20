@@ -1,81 +1,64 @@
 message(STATUS "")
 message(STATUS "BUILDING Copper-Engine")
 
-# Source Files
-list(APPEND sources src/Copper.h src/cupch.h src/cupch.cpp
-                    lib/stb/stb/stb_image.h lib/stb/stb/stb_image.cpp
-                    lib/ImGuizmo/ImGuizmo/ImGuizmo.h lib/ImGuizmo/ImGuizmo/ImGuizmo.cpp)
+# TODO: The editor flag should not be here, it should only be present in a separate configuration
+list(APPEND DEFINES ${BASE_DEFINES} CU_ENGINE CU_EDITOR)
 
-include(${PROJECT_SOURCE_DIR}/Copper-Engine/src/Engine/Core/CMakeLists.txt)
-include(${PROJECT_SOURCE_DIR}/Copper-Engine/src/Engine/Debug/CMakeLists.txt)
-include(${PROJECT_SOURCE_DIR}/Copper-Engine/src/Engine/Events/CMakeLists.txt)
-include(${PROJECT_SOURCE_DIR}/Copper-Engine/src/Engine/Filesystem/CMakeLists.txt)
-include(${PROJECT_SOURCE_DIR}/Copper-Engine/src/Engine/Renderer/CMakeLists.txt)
-include(${PROJECT_SOURCE_DIR}/Copper-Engine/src/Engine/AssetStorage/CMakeLists.txt)
-include(${PROJECT_SOURCE_DIR}/Copper-Engine/src/Engine/UI/CMakeLists.txt)
-include(${PROJECT_SOURCE_DIR}/Copper-Engine/src/Engine/Input/CMakeLists.txt)
-include(${PROJECT_SOURCE_DIR}/Copper-Engine/src/Engine/Scene/CMakeLists.txt)
-include(${PROJECT_SOURCE_DIR}/Copper-Engine/src/Engine/Components/CMakeLists.txt)
-include(${PROJECT_SOURCE_DIR}/Copper-Engine/src/Engine/Scripting/CMakeLists.txt)
-include(${PROJECT_SOURCE_DIR}/Copper-Engine/src/Engine/Physics/CMakeLists.txt)
-include(${PROJECT_SOURCE_DIR}/Copper-Engine/src/Engine/Utilities/CMakeLists.txt)
-include(${PROJECT_SOURCE_DIR}/Copper-Engine/src/Engine/YAMLOverloads/CMakeLists.txt)
-
-include(${PROJECT_SOURCE_DIR}/Copper-Engine/lib/Copper-Math/CMath/CMakeLists.txt)
-list(TRANSFORM CMathSources PREPEND lib/Copper-Math/)
-
-list(APPEND sources ${CMathSources})
-
-# Include dirs
-list(APPEND includeDirs lib/GLFW/include lib/GLAD/include lib/GLM/include lib/yaml-cpp/include lib/assimp/include lib/mono/include lib/PhysX/physx/include
-                        lib/spdlog lib/ImGui lib/ImGuizmo lib/stb lib/Copper-Math lib/portable-file-dialogs lib/uuid)
-
-# Defines
-list(APPEND defines CU_ENGINE CU_EDITOR CU_CMAKE _CRT_SECURE_NO_WARNINGS INCLUDE_GLM)
-
-# OS Specific
-# TODO: Add options to control what os we are building for
-list(APPEND defines CU_LINUX)
-
-include(src/Platform/Linux/CMakeLists.txt)
-include(src/Platform/OpenGL/CMakeLists.txt)
-
-if(${CMAKE_BUILD_TYPE} STREQUAL Debug)
-    list(APPEND defines CU_DEBUG CU_LOG_STATUS)
-elseif(${CMAKE_BUILD_TYPE} STREQUAL Release)
-    list(APPEND defines CU_RELEASE)
-endif()
-
-list(TRANSFORM sources PREPEND ${PROJECT_SOURCE_DIR}/Copper-Engine/)
-
-configure_file(src/Config.h.in src/Config.h)
-
-set_source_files_properties(src/Engine/Core/UUID.cpp PROPERTIES SKIP_PRECOMPILE_HEADERS ON)
-
-set_source_files_properties(src/Engine/UI/ImGui.cpp lib/ImGuizmo/ImGuizmo/ImGuizmo.cpp PROPERTIES INCLUDE_DIRECTORIES ${CMAKE_SOURCE_DIR}/Copper-Engine/lib/ImGui/ImGui)
-
-#mono
-set(ENV{PKG_CONFIG_PATH} "{PROJECT_SOURCE_DIR}/Copper-Engine/lib/mono/build/lib/pkgconfig:$ENV{PKG_CONFIG_PATH}")
-find_package(PkgConfig REQUIRED)
-
-pkg_check_modules(MONO REQUIRED IMPORTED_TARGET mono-2)
+list(APPEND INCLUDE_DIRS src ${PROJECT_BINARY_DIR}/Copper-Engine/src)
+list(APPEND INCLUDE_DIRS lib/GLFW/include lib/GLAD/include lib/GLM/include lib/yaml-cpp/include lib/assimp/include lib/mono/include lib/PhysX/physx/include
+                         lib/spdlog lib/ImGui lib/ImGuizmo lib/stb lib/Copper-Math lib/portable-file-dialogs lib/uuid)
 
 # Core
-add_library(Copper-Engine STATIC ${sources})
 
-# Compiler setup
-set_target_properties(Copper-Engine PROPERTIES ARCHIVE_OUTPUT_DIRECTORY "${PROJECT_SOURCE_DIR}/Build/${OUTPUT_DIR}/Copper-Engine")
+add_library(Copper-Engine STATIC src/cupch.cpp lib/stb/stb/stb_image.cpp lib/ImGuizmo/ImGuizmo/ImGuizmo.cpp)
+
+# Source files
+
+add_subdirectory(src/Engine/Core)
+add_subdirectory(src/Engine/Debug)
+add_subdirectory(src/Engine/Filesystem)
+add_subdirectory(src/Engine/Renderer)
+add_subdirectory(src/Engine/UI)
+add_subdirectory(src/Engine/Input)
+add_subdirectory(src/Engine/Scene)
+add_subdirectory(src/Engine/Components)
+add_subdirectory(src/Engine/Scripting)
+add_subdirectory(src/Engine/Physics)
+add_subdirectory(src/Engine/Utilities)
+
+if (SYSTEM STREQUAL "linux")
+    add_subdirectory(src/Platform/Linux)
+elseif (SYSTEM STREQUAL "windows")
+    add_subdirectory(src/Platform/Windows)
+endif ()
+
+# NOTE: Temporary for the time being, until we support more platforms
+add_subdirectory(src/Platform/GLFW)
+add_subdirectory(src/Platform/OpenGL)
+
+# Target config 
+
+configure_file(src/Config.h.in src/Config.h)
 target_precompile_headers(Copper-Engine PRIVATE ${PROJECT_SOURCE_DIR}/Copper-Engine/src/cupch.h)
-target_compile_definitions(Copper-Engine PRIVATE ${defines})
-target_link_options(Copper-Engine PRIVATE -lm -lpthread)
 
-target_include_directories(Copper-Engine PRIVATE src ${includeDirs} ${PROJECT_BINARY_DIR}/Copper-Engine/src)
+set_target_properties(Copper-Engine PROPERTIES ARCHIVE_OUTPUT_DIRECTORY "${PROJECT_SOURCE_DIR}/Build/${BUILD_NAME}/Copper-Engine")
+
+target_include_directories(Copper-Engine PRIVATE src ${INCLUDE_DIRS})
+target_compile_definitions(Copper-Engine PRIVATE ${DEFINES})
 
 # Libraries
+
+## GLFW
 set(GLFW_INSTALL OFF CACHE BOOL "" FORCE)
 set(GLFW_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
 set(GLFW_BUILD_TESTS OFF CACHE BOOL "" FORCE)
 set(GLFW_BUILD_DOCS OFF CACHE BOOL "" FORCE)
+
+## Mono
+set(ENV{PKG_CONFIG_PATH} "{PROJECT_SOURCE_DIR}/Copper-Engine/lib/mono/build/lib/pkgconfig:$ENV{PKG_CONFIG_PATH}")
+find_package(PkgConfig REQUIRED)
+
+pkg_check_modules(MONO REQUIRED IMPORTED_TARGET mono-2)
 
 add_subdirectory(lib/GLFW)
 add_subdirectory(lib/GLAD)

@@ -1,48 +1,40 @@
 message(STATUS "")
 message(STATUS "BUILDING Copper-Editor")
 
-# Source Files
-include(${PROJECT_SOURCE_DIR}/Copper-Editor/src/Core/CMakeLists.txt)
-include(${PROJECT_SOURCE_DIR}/Copper-Editor/src/Assets/CMakeLists.txt)
-include(${PROJECT_SOURCE_DIR}/Copper-Editor/src/Panels/CMakeLists.txt)
-include(${PROJECT_SOURCE_DIR}/Copper-Editor/src/Projects/CMakeLists.txt)
-include(${PROJECT_SOURCE_DIR}/Copper-Editor/src/UI/CMakeLists.txt)
-include(${PROJECT_SOURCE_DIR}/Copper-Editor/src/Viewport/CMakeLists.txt)
+list(APPEND DEFINES ${BASE_DEFINES} CU_EDITOR)
 
-list(TRANSFORM sources PREPEND ${PROJECT_SOURCE_DIR}/Copper-Editor/)
+list(APPEND INCLUDE_DIRS src ${PROJECT_SOURCE_DIR}/Copper-Engine/src ${PROJECT_BINARY_DIR}/Copper-Engine/src)
 
-# Include dirs
-list(APPEND includeDirs lib/spdlog lib/ImGui lib/ImGuizmo lib/Copper-Math lib/GLM/include lib/yaml-cpp/include lib/assimp/include)
-list(TRANSFORM includeDirs PREPEND ../Copper-Engine/)
+# TODO: These libraries could maybe be made public in Copper-Engine so that we get them by just linking against it
+list(APPEND INCLUDE_DIRS ${PROJECT_SOURCE_DIR}/Copper-Engine/lib/spdlog ${PROJECT_SOURCE_DIR}/Copper-Engine/lib/ImGui
+    ${PROJECT_SOURCE_DIR}/Copper-Engine/lib/ImGuizmo ${PROJECT_SOURCE_DIR}/Copper-Engine/lib/Copper-Math ${PROJECT_SOURCE_DIR}/Copper-Engine/lib/GLM/include
+    ${PROJECT_SOURCE_DIR}/Copper-Engine/lib/yaml-cpp/include ${PROJECT_SOURCE_DIR}/Copper-Engine/lib/assimp/include)
 
-list(APPEND includeDirs ../Copper-Engine/src ../Copper-Engine/lib/uuid ${PROJECT_BINARY_DIR}/Copper-Engine/src lib/Filewatch src)
-
-# Defines
-list(APPEND defines CU_EDITOR CU_CMAKE INCLUDE_GLM _CRT_SECURE_NO_WARNING)
-
-# OS Specific
-list(APPEND defines CU_LINUX)
-
-# Config Specific
-if(${CMAKE_BUILD_TYPE} STREQUAL Debug)
-    list(APPEND defines CU_DEBUG CU_LOG_STATUS)
-elseif(${CMAKE_BUILD_TYPE} STREQUAL Release)
-    list(APPEND defines CU_RELEASE)
-endif()
 
 # Core
-add_executable(Copper-Editor ${sources})
 
-# Compiler setup
-set_target_properties(Copper-Editor PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${PROJECT_SOURCE_DIR}/Build/${OUTPUT_DIR}/Copper-Editor")
-target_compile_options(Copper-Engine PRIVATE -I/usr/include/mono-2.0 -D_REENTRANT -Wformat -Wformat-security -Werror=format-security)
+add_executable(Copper-Editor)
 
-target_include_directories(Copper-Editor PRIVATE ${includeDirs})
-target_compile_definitions(Copper-Editor PRIVATE ${defines})
+# Source Files
+
+add_subdirectory(src/Core)
+add_subdirectory(src/Assets)
+add_subdirectory(src/Panels)
+add_subdirectory(src/Projects)
+add_subdirectory(src/UI)
+add_subdirectory(src/Viewport)
+
+# Target config
+
+set_target_properties(Copper-Editor PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${PROJECT_SOURCE_DIR}/Build/${BUILD_NAME}/Copper-Editor")
+
+target_include_directories(Copper-Editor PRIVATE ${INCLUDE_DIRS})
+target_compile_definitions(Copper-Editor PRIVATE ${DEFINES})
 
 # Libaries
-target_link_directories(Copper-Editor PRIVATE bin/mono/linux/${CMAKE_BUILD_TYPE} bin/PhysX/linux/${CMAKE_BUILD_TYPE})
-target_link_libraries(Copper-Editor PRIVATE Copper-Engine glfw GLAD ImGui yaml-cpp assimp
-                                            monosgen-2.0 /usr/lib/libpthread.a
-                                            -lX11 -lstdc++fs -lz
+
+# TODO: Move PhysX to the engine
+
+target_link_directories(Copper-Editor PRIVATE bin/PhysX/linux/${CMAKE_BUILD_TYPE})
+target_link_libraries(Copper-Editor PRIVATE Copper-Engine -lz
                                             PhysXExtensions_static_64 PhysX_static_64 PhysXPvdSDK_static_64 PhysXCommon_static_64 PhysXFoundation_static_64)

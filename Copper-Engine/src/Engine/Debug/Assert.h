@@ -27,5 +27,5 @@
 #define CU_EDITOR_ASSERT_RETURN(x, ret, ...) CU_CHECK_RETURN(!(x), ret, __VA_ARGS__)
 #else
 #define CU_EDITOR_ASSERT(x, ...) CU_ASSERT(x, __VA_ARGS__)
-#define CU_EDITOR_ASSERT_RETURN(x, ...) CU_ASSERT(x, __VA_ARGS__)
+#define CU_EDITOR_ASSERT_RETURN(x, ret, ...) CU_ASSERT(x, __VA_ARGS__)
 #endif

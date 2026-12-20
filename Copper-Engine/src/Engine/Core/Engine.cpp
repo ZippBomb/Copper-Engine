@@ -232,7 +232,7 @@ namespace Copper {
         return true;
 
     }
-    bool OnWindowResize(const void* data) {
+    bool OnWindowResize(const void* _) {
 
         CUP_FUNCTION();
 
