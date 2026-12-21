@@ -15,7 +15,7 @@ namespace Copper {
     Matrix4 Camera::CreateProjectionMatrix() const {
 
 #ifdef CU_EDITOR
-        Matrix4 ret = CMath::ProjectionMatrix(fov, static_cast<float>(size.x) / size.y, nearPlane, farPlane);
+        Matrix4 ret = CMath::ProjectionMatrix(glm::radians(fov), static_cast<float>(size.x) / size.y, nearPlane, farPlane);
 #else
         Matrix4 ret = CMath::ProjectionMatrix(fov, GetWindowAspectRatio(), nearPlane, farPlane);
 #endif

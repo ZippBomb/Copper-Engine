@@ -179,7 +179,11 @@ namespace Launcher::PersistentData {
 
         }
 
-        if (fs::exists(editorAssetsPath / "EditorData.cu")) return;
+        // This was moved to be in the resource directory instead of the assets directory
+        // TODO: Figure out how to verify the validity of the directory
+        // if (fs::exists(editorAssetsPath / "EditorData.cu")) return;
+
+        return;
 
         Dialogs::Error("Invalid folder", "Invalid Editor assets directory.");
         exit(-1);
