@@ -92,7 +92,11 @@ namespace Editor {
 
         }
 
+#ifdef CU_LINUX
+        RunPremake();
+#endif
         ProjectBuilder::BuildScripts(m_path);
+
         if (uint16_t issueFlags = ProjectChecker::CheckProject(*this)) {
 
             std::string description = "This project is missing some of the core folders and/or files that are required by the Editor to function properly.\n\n";

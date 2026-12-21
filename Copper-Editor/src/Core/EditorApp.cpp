@@ -227,6 +227,8 @@ namespace Editor {
 
         // Load the file
 
+        Log(EDITOR_DATA_PATH);
+
         if (!fs::exists(EDITOR_DATA_PATH)) {
 
             LogWarn("EditorData.cu is missing, generating a default one");
