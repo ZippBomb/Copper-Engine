@@ -71,7 +71,7 @@ namespace Editor {
 
         // Movement
 
-        float multiplier = speed * m_multiplier * GetDeltaTime() * 10.0f; // Incredibly slow without the times 10
+        float multiplier = speed * m_multiplier * Engine::GetDeltaTime() * 10.0f; // Incredibly slow without the times 10
         float horizontal = Input::GetAxis("Keys_WS") * multiplier;
         float vertical = Input::GetAxis("Keys_AD") * multiplier;
 
@@ -84,9 +84,9 @@ namespace Editor {
 
         // Look
 
-        multiplier = sensitivity * GetDeltaTime() * 5000.0f; // Incredibly slow without the times 5000
-        float deltaX = -Input::GetMouseAxis("Mouse X") / GetWindow().GetWidth() * multiplier;
-        float deltaY = -Input::GetMouseAxis("Mouse Y") / GetWindow().GetHeight() * multiplier;
+        multiplier = sensitivity * Engine::GetDeltaTime() * 5000.0f; // Incredibly slow without the times 5000
+        float deltaX = -Input::GetMouseAxis("Mouse X") / Engine::GetWindow().GetWidth() * multiplier;
+        float deltaY = -Input::GetMouseAxis("Mouse Y") / Engine::GetWindow().GetHeight() * multiplier;
 
         m_rotation = Quaternion(Vector3(0.0f, 1.0f, 0.0f) * deltaX) * m_rotation;
         m_rotation *= Quaternion(Vector3(1.0f, 0.0f, 0.0f) * deltaY);

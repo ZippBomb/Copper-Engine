@@ -37,7 +37,7 @@ namespace Editor {
         if (ImGui::BeginPopupContextWindow("##Scene Hierarchy"))
             PopupWindow();
 
-        for (InternalEntity* entity : EntityView(GetScene())) {
+        for (InternalEntity* entity : EntityView(&Engine::GetScene())) {
 
             if (entity == nullptr || entity->GetID() == INVALID_ENTITY_ID) continue;
             if (entity->GetTransform()->GetParent() != nullptr) continue;

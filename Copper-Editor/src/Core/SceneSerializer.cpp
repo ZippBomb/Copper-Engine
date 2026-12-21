@@ -92,7 +92,7 @@ namespace Editor::SceneSerializer {
 
         }
 
-        if (GetEngineState() == EngineState::PostInitialization)
+        if (Engine::GetState() == Engine::State::PostInitialization)
             LogStatus("\tScene deserialized with {} entities.", scene->GetNumOfEntities());
         else
             LogStatus("Scene deserialized with {} entities.", scene->GetNumOfEntities());

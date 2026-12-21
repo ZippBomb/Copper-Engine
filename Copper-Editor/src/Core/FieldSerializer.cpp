@@ -18,7 +18,7 @@ namespace Editor {
         YAML::Emitter out;
         out << YAML::BeginMap; // Main
 
-        for (ScriptComponent* component : ComponentView<ScriptComponent>(GetScene())) {
+        for (ScriptComponent* component : ComponentView<ScriptComponent>(&Engine::GetScene())) {
 
             CU_ASSERT(component != nullptr, "Invalid component received from ComponentView<ScriptComponent>");
 

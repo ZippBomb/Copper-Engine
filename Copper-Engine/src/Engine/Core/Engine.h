@@ -2,38 +2,87 @@
 
 #include "Engine/Core/Core.h"
 
+#include "Engine/Events/Event.h"
+
 // Check if the engine is in the correct state
-#define VERIFY_STATE(state, task) CU_ASSERT((GetEngineState() == state), "Cannot {} because of invalid Engine State.\nExpected State: {}\nCurrent State: {}", task, EngineStateToString(state), EngineStateToString(GetEngineState()))
+#define VERIFY_STATE(state, task) CU_ASSERT((Engine::GetState() == state), "Cannot {} because of invalid Engine State.\nExpected State: {}\nCurrent State: {}", task, EngineStateToString(state), EngineStateToString(Engine::GetState()))
 
 namespace Copper {
 
-    template<typename T> class Event;
+    class Window;
 
-    enum class EngineState : uint8 {
+    class FrameBuffer;
+    class UIContext;
 
-        Entry, // Before EngineInitialize is called
-        Initialization, // Only for internal use, logger, scripting, etc get initialized during this state
-        PostInitialization, // Before The first frame is rendered, AppPostInitEven is called during this
-        Running, // Logical duh
-        Shutdown, // The last frame
+    class Scene;
+
+    class Engine {
+
+    public:
+        enum class State : uint8 {
+
+            Entry, // Before EngineInitialize is called
+            Initialization, // Only for internal use, logger, scripting, etc get initialized during this state
+            PostInitialization, // Before The first frame is rendered, AppPostInitEven is called during this
+            Running, // Logical duh
+            Shutdown, // The last frame
+
+        };
+
+        Engine() = delete;
+
+        // Core
+
+        static void Initialize();
+        static void Run();
+        static void Shutdown();
+
+        // Events
+
+        static Event<void> postInitEvent;
+
+        static Event<void> updateEvent;
+        static Event<void> uiUpdateEvent;
+
+        static Event<void> preShutdownEvent;
+        static Event<void> postShutdownEvent;
+
+        // Getters
+
+        static inline State GetState() { return state; }
+
+        static inline float GetDeltaTime() { return deltaTime; }
+
+        static Window& GetWindow();
+
+        static FrameBuffer& GetMainFrameBuffer();
+        static UIContext& GetMainUIContext();
+
+        static Scene& GetScene();
+
+        // Setters
+
+        static void SetWindowAsCurrent();
+
+    private:
+        static State state;
+
+        static float deltaTime;
+
+        static bool OnWindowClose(const void* unused);
+        static bool OnWindowResize(const void* unused);
 
     };
 
-    // Internal functions aka DO NOT USE THIS
-    void EngineInitialize();
-    void EngineRun();
-    void EngineShutdown();
-
-    EngineState GetEngineState();
-    inline constexpr const char* EngineStateToString(EngineState state) {
+    inline constexpr const char* EngineStateToString(Engine::State state) {
 
         switch (state) {
 
-            case EngineState::Entry: return "Entry"; break;
-            case EngineState::Initialization: return "Initialization"; break;
-            case EngineState::PostInitialization: return "Post Initialization"; break;
-            case EngineState::Running: return "Running"; break;
-            case EngineState::Shutdown: return "Shutdown"; break;
+            case Engine::State::Entry: return "Entry"; break;
+            case Engine::State::Initialization: return "Initialization"; break;
+            case Engine::State::PostInitialization: return "Post Initialization"; break;
+            case Engine::State::Running: return "Running"; break;
+            case Engine::State::Shutdown: return "Shutdown"; break;
 
         }
 
@@ -41,19 +90,5 @@ namespace Copper {
         return "";
 
     }
-
-    // Engine Events
-
-    Event<void>& GetPostInitEvent(); // Called after Engine initialization is finished, EngineState::PostInitialization.
-
-    Event<void>& GetUpdateEvent(); // Called every frame after the scene was updated and renderered, EngineState::Running.
-    Event<void>& GetUIUpdateEvent(); // called every frame while the main UI context is active, EngineState::Running.
-
-    Event<void>& GetPreShutdownEvent(); // Called when a shutdown was requested, if this event blocks, the shutdown will be prevented. EngineState::Running.
-    Event<void>& GetPostShutdownEvent(); // Called after the engine was shut down, EngineState::Shutdown.
-
-    // Game
-
-    float GetDeltaTime();
 
 }

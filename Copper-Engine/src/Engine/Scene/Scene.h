@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Engine/Core/Core.h"
+#include "Engine/Core/Engine.h"
 
 #include "Engine/Scene/InternalEntity.h"
 #include "Engine/Scene/Registry.h"
@@ -125,44 +126,41 @@ namespace Copper {
 
     };
 
-    // Definition in Engine.cpp
-    Scene* GetScene();
-
     inline InternalEntity* CreateEntity(const Vector3& position = Vector3::zero, const Quaternion& rotation = Quaternion::identity, const Vector3& scale = Vector3::one, const std::string& name = "Entity") {
 
         CUP_FUNCTION();
-        return GetScene()->CreateEntity(position, rotation, scale, name);
+        return Engine::GetScene().CreateEntity(position, rotation, scale, name);
 
     }
     inline InternalEntity* CreateEntityFromID(uint32 id, const Vector3& position = Vector3::zero, const Quaternion& rotation = Quaternion::identity, const Vector3& scale = Vector3::one, const std::string& name = "Entity", bool returnIfExists = true) {
 
         CUP_FUNCTION();
-        return GetScene()->CreateEntityFromID(id, position, rotation, scale, name, returnIfExists);
+        return Engine::GetScene().CreateEntityFromID(id, position, rotation, scale, name, returnIfExists);
 
     }
     inline InternalEntity* GetEntityFromID(uint32 id) {
 
         CUP_FUNCTION();
-        return GetScene()->GetEntityFromID(id);
+        return Engine::GetScene().GetEntityFromID(id);
 
     }
     inline void RemoveEntity(InternalEntity* entity) {
 
         CUP_FUNCTION();
-        GetScene()->RemoveEntity(entity);
+        Engine::GetScene().RemoveEntity(entity);
 
     }
     inline void RemoveEntityFromID(uint32 id) {
 
         CUP_FUNCTION();
-        GetScene()->RemoveEntityFromID(id);
+        Engine::GetScene().RemoveEntityFromID(id);
 
     }
 
     inline uint32 GetNumOfEntities() {
 
         CUP_FUNCTION();
-        return GetScene()->GetNumOfEntities();
+        return Engine::GetScene().GetNumOfEntities();
 
     }
 

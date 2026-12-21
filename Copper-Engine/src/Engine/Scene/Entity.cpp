@@ -19,15 +19,15 @@ namespace Copper {
 
         CUP_FUNCTION();
 
-        return GetScene()->GetEntityFromID(m_id) != nullptr;
+        return Engine::GetScene().GetEntityFromID(m_id) != nullptr;
 
     }
 
     bool Entity::operator==(const Entity& other) const { return m_id == other.m_id; }
     bool Entity::operator==(InternalEntity* other) const { return m_id == other->m_id; }
 
-    InternalEntity* Entity::operator->() const { return GetScene()->GetEntityFromID(m_id); }
+    InternalEntity* Entity::operator->() const { return Engine::GetScene().GetEntityFromID(m_id); }
 
-    Entity::operator InternalEntity* () const { return GetScene()->GetEntityFromID(m_id); }
+    Entity::operator InternalEntity* () const { return Engine::GetScene().GetEntityFromID(m_id); }
 
 }

@@ -55,7 +55,7 @@ namespace Editor {
         RendererAPI::ClearColor(Color(0.18f, 0.18f, 0.18f));
         m_fbo.ClearAttachment(1, INVALID_ENTITY_ID);
 
-        if (GetScene() == nullptr || !GetScene()->IsInitialized()) {
+        if (!Engine::GetScene().IsInitialized()) {
 
             m_fbo.Unbind();
             return;
@@ -63,7 +63,7 @@ namespace Editor {
         }
 
         m_sceneCam.Update();
-        GetScene()->Render(&m_sceneCam);
+        Engine::GetScene().Render(&m_sceneCam);
 
         // When the left mouse button is clicked, the window has to be open, interactions can't be blocked and the cursor needs to be in the window are
         // and not hovering over the gizmos for the selection of the entity to be successful. 

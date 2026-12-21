@@ -23,7 +23,7 @@ namespace Copper {
         
         if(uiCount == 0) {
             
-            VERIFY_STATE(EngineState::Initialization, "Initialize the main UI context");
+            VERIFY_STATE(Engine::State::Initialization, "Initialize the main UI context");
             CU_ASSERT(IMGUI_CHECKVERSION(), "ImGui version check failed.");
 
         }

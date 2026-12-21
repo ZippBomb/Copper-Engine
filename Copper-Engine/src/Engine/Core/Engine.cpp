@@ -26,62 +26,43 @@ namespace Copper {
 
     namespace Renderer { void EndFrame(); }
 
-    struct EngineData {
+    // Core
 
-        // Core
+    Engine::State Engine::state = Engine::State::Entry;
 
-        EngineState engineState = EngineState::Entry;
+    Event<void> Engine::postInitEvent;
 
-        // Renderer
+    Event<void> Engine::updateEvent;
+    Event<void> Engine::uiUpdateEvent;
 
-#ifdef CU_EDITOR
-        Window* window = nullptr; // Editor creates its own window and then passes it to the Engine
-#else
-        Window window;
-#endif
-        FrameBuffer fbo = FrameBuffer();
-        UIContext mainUIContext = UIContext();
+    Event<void> Engine::preShutdownEvent;
+    Event<void> Engine::postShutdownEvent;
 
-        // Scene
-
-        Scene scene;
-
-        float lastFrameTime = 0.0f;
-        float deltaTime = 0.0f;
-
-        // Engine Events
-
-        Event<void> postInitEvent;
-        Event<void> updateEvent;
-        Event<void> uiUpdateEvent;
-        Event<void> preShutdownEvent;
-        Event<void> postShutdownEvent;
-
-        // Helper func to get the Window without macros everywhere
-        Window& GetWindow() {
-
-            CUP_FUNCTION();
+    // Renderer
 
 #ifdef CU_EDITOR
-            return *window;
+    static Window* window = nullptr; // Editor creates its own window and then passes it to the Engine
 #else
-            return window;
+    static Window window;
 #endif
+    static FrameBuffer fbo = FrameBuffer();
+    static UIContext mainUIContext = UIContext();
 
-        }
+    // Scene
 
-    };
-    EngineData data;
+    static Scene scene;
 
-    bool OnWindowClose(const void* unused);
-    bool OnWindowResize(const void* unused);
+    // Game
 
-    void EngineInitialize() {
+    static float lastFrameTime = 0.0f;
+    float Engine::deltaTime = 0.0f;
+
+    void Engine::Initialize() {
 
         CUP_FUNCTION();
 
-        VERIFY_STATE(EngineState::Entry, "Initialize the Engine");
-        data.engineState = EngineState::Initialization;
+        VERIFY_STATE(State::Entry, "Initialize the Engine");
+        state = State::Initialization;
 
         LogStatus("Initializing Copper-Engine.");
 
@@ -94,29 +75,29 @@ namespace Copper {
         // Window & Renderer Initialization
 
 #ifdef CU_EDITOR
-        data.window = GetEditorWindow();
-        CU_ASSERT(data.window != nullptr, "GetEditorWindow() returned nullptr, check if you have created a window in AppEntryPoint.");
+        window = GetEditorWindow();
+        CU_ASSERT(window != nullptr, "GetEditorWindow() returned nullptr, check if you have created a window in AppEntryPoint.");
 #else
         Window::InitializeBackend();
-        data.window.Create("Copper Engine", 1280, 720);
+        window.Create("Copper Engine", 1280, 720);
 #endif
 
-        data.GetWindow().GetWindowCloseEvent() += OnWindowClose;
+        GetWindow().GetWindowCloseEvent() += OnWindowClose;
 #ifndef CU_EDITOR
-        data.GetWindow().GetWindowResizeEvent() += OnWindowResize;
+        GetWindow().GetWindowResizeEvent() += OnWindowResize;
 #endif
 
         Renderer::Initialize();
         Renderer::SetShaderPath(ResourceDirectory() / "assets/Shaders/vertexDefault.glsl", ResourceDirectory() / "assets/Shaders/fragmentDefault.glsl");
-        data.fbo.Create(UVector2I(1280, 720), { FrameBuffer::Attachment::Format::RGB8 }); // TODO: Find a solution to this (maybe store the resolution somewhere ?)
+        fbo.Create(UVector2I(1280, 720), { FrameBuffer::Attachment::Format::RGB8 }); // TODO: Find a solution to this (maybe store the resolution somewhere ?)
         LogStatus("\tMain frame buffer created.");
 
-        data.mainUIContext.Initialize(data.GetWindow(), true);
+        mainUIContext.Initialize(GetWindow(), true);
         LogStatus("\tMain UI Context initialized.");
 
         // Input
 
-        Input::Initialize(&data.GetWindow());
+        Input::Initialize(&GetWindow());
         Input::InitializeAxisManager();
 
         LogStatus("\tInput system initialized.");
@@ -130,45 +111,45 @@ namespace Copper {
         
         LogStatus("Copper-Engine initialized.");
 
-        data.engineState = EngineState::PostInitialization;
-        data.postInitEvent(nullptr);
+        state = State::PostInitialization;
+        postInitEvent(nullptr);
 
     }
-    void EngineRun() {
+    void Engine::Run() {
 
         CUP_FUNCTION();
 
-        VERIFY_STATE(EngineState::PostInitialization, "Run the Engine");
-        data.engineState = EngineState::Running;
+        VERIFY_STATE(State::PostInitialization, "Run the Engine");
+        state = State::Running;
 
-        while (data.engineState == EngineState::Running) {
+        while (state == State::Running) {
 
             CUP_START_FRAME(nullptr);
 
             // Calculate delta time
 
-            float time = data.GetWindow().GetTime();
-            data.deltaTime = time - data.lastFrameTime;
-            data.lastFrameTime = time;
+            float time = GetWindow().GetTime();
+            deltaTime = time - lastFrameTime;
+            lastFrameTime = time;
 
             // Update
 
             CUP_START_FRAME("Window");
 
-            data.GetWindow().Update();
+            GetWindow().Update();
 
             CUP_END_FRAME();
 
             CUP_START_FRAME("Scene");
 
-            data.fbo.Bind();
-            data.scene.Update(data.deltaTime);
-            data.fbo.Unbind();
+            fbo.Bind();
+            scene.Update(deltaTime);
+            fbo.Unbind();
 
-            data.updateEvent(nullptr);
+            updateEvent(nullptr);
 
             Renderer::EndFrame();
-            RendererAPI::ResizeViewport(data.GetWindow().GetSize());
+            RendererAPI::ResizeViewport(GetWindow().GetSize());
 
             CUP_END_FRAME();
 
@@ -176,9 +157,9 @@ namespace Copper {
 
             CUP_START_FRAME("UI");
 
-            data.mainUIContext.Begin();
-            data.uiUpdateEvent(nullptr);
-            data.mainUIContext.End();
+            mainUIContext.Begin();
+            uiUpdateEvent(nullptr);
+            mainUIContext.End();
 
             CUP_END_FRAME();
 
@@ -189,18 +170,18 @@ namespace Copper {
         }
 
     }
-    void EngineShutdown() {
+    void Engine::Shutdown() {
 
         CUP_FUNCTION();
 
-        VERIFY_STATE(EngineState::Shutdown, "Shutdown the Engine");
+        VERIFY_STATE(State::Shutdown, "Shutdown the Engine");
 
         LogStatus("Shutting down Copper-Engine.");
 
-        data.mainUIContext.Shutdown();
+        mainUIContext.Shutdown();
         LogStatus("\tMain UI context shut down.");
 
-        data.GetWindow().Shutdown();
+        GetWindow().Shutdown();
         LogStatus("\tMain window shut down.");
         Window::ShutdownBackend();
 
@@ -209,30 +190,28 @@ namespace Copper {
 
         LogStatus("Copper-Engine shut down.");
 
-        data.postShutdownEvent(nullptr);
+        postShutdownEvent(nullptr);
 
     }
 
-    EngineState GetEngineState() { return data.engineState; }
-
-    bool OnWindowClose(const void* unused) {
+    bool Engine::OnWindowClose(const void* unused) {
 
         CUP_FUNCTION();
 
         LogStatus("Window close event has been attempted.");
 
-        if (!data.preShutdownEvent(nullptr)) {
+        if (!preShutdownEvent(nullptr)) {
 
             LogStatus("Window close has been blocked.");
             return false;
 
         }
-        data.engineState = EngineState::Shutdown;
+        state = State::Shutdown;
 
         return true;
 
     }
-    bool OnWindowResize(const void* _) {
+    bool Engine::OnWindowResize(const void* _) {
 
         CUP_FUNCTION();
 
@@ -247,68 +226,65 @@ namespace Copper {
 
     }
 
-    // Engine Events
+    // Getters
 
-    Event<void>& GetPostInitEvent() { return data.postInitEvent; }
+    Window& Engine::GetWindow() {
 
-    Event<void>& GetUpdateEvent() { return data.updateEvent; }
-    Event<void>& GetUIUpdateEvent() { return data.uiUpdateEvent; }
+        CUP_FUNCTION();
 
-    Event<void>& GetPreShutdownEvent() { return data.preShutdownEvent; }
-    Event<void>& GetPostShutdownEvent() { return data.postShutdownEvent; }
+#ifdef CU_EDITOR
+        return *window;
+#else
+        return window;
+#endif
 
-    // Game
+    }
 
-    float GetDeltaTime() { return data.deltaTime; }
+    FrameBuffer& Engine::GetMainFrameBuffer() { return fbo; }
+    UIContext& Engine::GetMainUIContext() { return mainUIContext; }
+
+    Scene& Engine::GetScene() { return scene; }
+
+    // Setters
+
+    void Engine::SetWindowAsCurrent() { GetWindow().SetAsCurrentContext(); }
 
     // Declaration in Window.h
+    // TODO: Remove this, this can be handled by separating the fbo size from the window size, and every place
+    //       that needs the fbo size will get the fbo size as that is the "game window". No need for these ifdefs
 
-    Window& GetWindow() { return data.GetWindow(); }
     UVector2I GetWindowSize() {
 
 #ifdef CU_EDITOR
-        return data.fbo.GetSize();
+        return fbo.GetSize();
 #else
-        return data.GetWindow().GetSize();
+        return GetWindow().GetSize();
 #endif
 
     }
     float GetWindowAspectRatio() {
 
 #ifdef CU_EDITOR
-        return static_cast<float>(data.fbo.GetSize().x) / data.fbo.GetSize().y;
+        return static_cast<float>(fbo.GetSize().x) / fbo.GetSize().y;
 #else
-        return data.window.GetAspectRatio();
+        return window.GetAspectRatio();
 #endif
 
     }
 
-    void SetMainWindowAsCurrent() { data.GetWindow().SetAsCurrentContext(); }
     void SetWindowSize(const UVector2I& size) {
 
         CUP_FUNCTION();
 
 #ifdef CU_EDITOR
-        if (data.fbo.GetSize() == size) return;
+        if (fbo.GetSize() == size) return;
 
-        data.fbo.Resize(size);
-        data.scene.GetMainCamera()->Resize(size);
+        fbo.Resize(size);
+        scene.GetMainCamera()->Resize(size);
 #else
-        data.window.SetSize(size);
+        window.SetSize(size);
 #endif
 
     }
-
-    // Declaration in FrameBuffer.h
-
-    const FrameBuffer& GetMainFBO() { return data.fbo; }
-
-    // Declaration in ImGui.h
-
-    UIContext& GetMainUIContext() { return data.mainUIContext; }
-
-    // Declaration in Scene.h
-
-    Scene* GetScene() { return &data.scene; }
 
 }

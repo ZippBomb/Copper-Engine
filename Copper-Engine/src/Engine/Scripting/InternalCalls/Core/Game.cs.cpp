@@ -4,6 +4,6 @@
 
 namespace Copper::Scripting::Game {
 
-    float GetDeltaTime() { return ::Copper::GetDeltaTime(); }
+    float GetDeltaTime() { return ::Copper::Engine::GetDeltaTime(); }
 
 }

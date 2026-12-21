@@ -52,7 +52,7 @@ namespace Copper {
         m_actor->setName(GetEntity()->name.c_str());
         m_actor->userData = (void*) (uint64) GetEntity()->GetID();
 
-        GetScene()->AddPhysicsBody(m_actor);
+        Engine::GetScene().AddPhysicsBody(m_actor);
 
     }
     void RigidBody::Remove() {
@@ -61,7 +61,7 @@ namespace Copper {
 
         CU_ASSERT(m_actor != nullptr, "Can't remove an unitiliazed/invalid RigidBody.");
 
-        GetScene()->RemovePhysicsBody(m_actor);
+        Engine::GetScene().RemovePhysicsBody(m_actor);
 
         m_actor = nullptr;
         m_collider = nullptr;

@@ -1,6 +1,7 @@
 #include "cupch.h"
 #include "Engine/Input/Input.h"
 
+#include "Engine/Core/Engine.h"
 #include "Engine/Core/Window.h"
 
 #include <GLFW/glfw3.h>
@@ -19,7 +20,7 @@ namespace Copper::Input {
         CUP_FUNCTION();
 
         double x, y;
-        glfwGetCursorPos(GLFW_WINDOW(GetWindow()), &x, &y);
+        glfwGetCursorPos(GLFW_WINDOW(Engine::GetWindow()), &x, &y);
 
         return Vector2I(static_cast<int32>(x), static_cast<int32>(y));
 
@@ -29,7 +30,7 @@ namespace Copper::Input {
 
         CUP_FUNCTION();
 
-        glfwSetInputMode(GLFW_WINDOW(GetWindow()), GLFW_CURSOR, visible ? GLFW_CURSOR_NORMAL : GLFW_CURSOR_HIDDEN);
+        glfwSetInputMode(GLFW_WINDOW(Engine::GetWindow()), GLFW_CURSOR, visible ? GLFW_CURSOR_NORMAL : GLFW_CURSOR_HIDDEN);
         mouseVisible = visible;
 
     }
@@ -42,7 +43,7 @@ namespace Copper::Input {
 
         CUP_FUNCTION();
 
-        glfwSetCursorPos(GLFW_WINDOW(GetWindow()), static_cast<double>(x), static_cast<double>(y));
+        glfwSetCursorPos(GLFW_WINDOW(Engine::GetWindow()), static_cast<double>(x), static_cast<double>(y));
 
     }
 

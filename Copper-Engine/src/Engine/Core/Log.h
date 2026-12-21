@@ -3,9 +3,6 @@
 #include <memory>
 
 #include <spdlog/spdlog.h>
-#include <spdlog/fmt/ostr.h>
-
-#include <spdlog/sinks/ringbuffer_sink.h>
 
 #if defined(CU_DEBUG) | defined(CU_EDITOR)
 
@@ -32,6 +29,8 @@ namespace Copper {
     class Logger {
 
     public:
+        Logger() = delete;
+
         typedef std::function<void(const spdlog::details::log_msg&)> CallbackFunc;
 
         static void Initialize(); // Internal, aka DO NOT USE

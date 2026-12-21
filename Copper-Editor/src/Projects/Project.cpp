@@ -75,7 +75,7 @@ namespace Editor {
         if (m_assetWatch.IsRunning())
             m_assetWatch.Stop();
 
-        if (GetEngineState() == EngineState::PostInitialization)
+        if (Engine::GetState() == Engine::State::PostInitialization)
             LogStatus("\tOpening project '{}'.", path.filename().string());
         else
             LogStatus("Opening project '{}'.", path.filename().string());
@@ -133,7 +133,7 @@ namespace Editor {
             SceneHierarchy::SetScene(nullptr);
             Properties::ClearSelectedData();
 
-            GetScene()->Deinitialize();
+            Engine::GetScene().Deinitialize();
 
             return;
 
@@ -207,7 +207,7 @@ namespace Editor {
 
         // Most rebuilding will be handled by the editors OnWindowFocus event handler
         // However, there could be an edge case, so for pure safety
-        if (m_shouldRebuild && GetWindow().IsFocused())
+        if (m_shouldRebuild && Engine::GetWindow().IsFocused())
             Build();
 
     }

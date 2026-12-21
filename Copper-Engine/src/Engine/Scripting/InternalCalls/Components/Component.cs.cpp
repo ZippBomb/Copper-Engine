@@ -52,7 +52,7 @@ namespace Copper::Scripting::Component {
 #endif
 
         GET_UNMANAGED_ENTITY(ptr, entity);
-        GetScene()->RemoveEntity(ptr);
+        Engine::GetScene().RemoveEntity(ptr);
 
     }
 

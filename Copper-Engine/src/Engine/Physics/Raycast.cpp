@@ -39,7 +39,7 @@ namespace Copper {
         PxQueryFilterData filterData = PxQueryFilterData(PxQueryFlag::eDYNAMIC | PxQueryFlag::eSTATIC | PxQueryFlag::ePOSTFILTER);
 
         PxRaycastBuffer out;
-        if (!GetScene()->m_physicsScene->raycast(PVec3(origin), PVec3(direction), maxDistance, out, hitFlags, filterData, &filterCallback)) return false;
+        if (!Engine::GetScene().m_physicsScene->raycast(PVec3(origin), PVec3(direction), maxDistance, out, hitFlags, filterData, &filterCallback)) return false;
 
         data->hit = true;
 

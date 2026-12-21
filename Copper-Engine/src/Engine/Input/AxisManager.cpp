@@ -17,7 +17,7 @@ namespace Copper::Input {
     void InitializeAxisManager() {
 
         CUP_FUNCTION();
-        VERIFY_STATE(EngineState::Initialization, "Initialize the Axis Manager");
+        VERIFY_STATE(Engine::State::Initialization, "Initialize the Axis Manager");
 
         AddAxis("Keys_WS", KeyCode::W, KeyCode::S);
         AddAxis("Keys_AD", KeyCode::D, KeyCode::A);

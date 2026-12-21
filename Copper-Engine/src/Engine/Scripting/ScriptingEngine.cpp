@@ -58,7 +58,7 @@ namespace Copper::Scripting {
     void Initialize() {
 
         CUP_FUNCTION();
-        VERIFY_STATE(EngineState::Initialization, "Initialize the Scripting Engine");
+        VERIFY_STATE(Engine::State::Initialization, "Initialize the Scripting Engine");
 
         mono_set_assemblies_path((ResourceDirectory() / ASSEMBLIES_PATH).string().c_str());
 
@@ -75,7 +75,7 @@ namespace Copper::Scripting {
     void Shutdown() {
 
         CUP_FUNCTION();
-        VERIFY_STATE(EngineState::Shutdown, "Shutdown the Scripting Engine");
+        VERIFY_STATE(Engine::State::Shutdown, "Shutdown the Scripting Engine");
 
         mono_jit_cleanup(data.rootDomain);
 
@@ -100,7 +100,7 @@ namespace Copper::Scripting {
 
         InitializeGame();
 
-        if (GetEngineState() == EngineState::PostInitialization)
+        if (Engine::GetState() == Engine::State::PostInitialization)
             LogStatus("\tGame assembly '{}' loaded with {} component scripts.", assemblyPath.filename().string(), data.componentScripts.size());
         else
             LogStatus("Game assembly '{}' loaded with {} component scripts.", assemblyPath.filename().string(), data.componentScripts.size());
@@ -148,7 +148,7 @@ namespace Copper::Scripting {
 
         RefreshManagedReferences();
 
-        for (ScriptComponent* component : ComponentView<ScriptComponent>(GetScene())) {
+        for (ScriptComponent* component : ComponentView<ScriptComponent>(&Engine::GetScene())) {
 
             if (!data.componentScripts.contains(component->GetScriptName())) continue;
             component->Setup(&data.componentScripts[component->GetScriptName()]);

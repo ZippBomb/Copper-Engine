@@ -150,9 +150,9 @@ namespace Editor {
         data.window.GetKeyPressedEvent() += Editor::OnKeyPressed;
         data.window.GetWindowFocusedEvent() += Editor::OnWindowFocused;
 
-        GetMainUIContext().SetDefaultFont(ResourceDirectory() / "assets/Fonts/IBMPlexMono-Medium.ttf");
+        Engine::GetMainUIContext().SetDefaultFont(ResourceDirectory() / "assets/Fonts/IBMPlexMono-Medium.ttf");
 
-        data.scene = GetScene();
+        data.scene = &Engine::GetScene();
         data.scene->GetRegistry().entityRemovedEvent += OnEntityRemoved;
 
         data.viewport.Initialize();
@@ -226,8 +226,6 @@ namespace Editor {
         CUP_FUNCTION();
 
         // Load the file
-
-        Log(EDITOR_DATA_PATH);
 
         if (!fs::exists(EDITOR_DATA_PATH)) {
 
@@ -656,7 +654,7 @@ namespace Editor {
 
         if (checkUnsavedChanges && !EnsureUnsavedChanges()) return;
 
-        if (GetEngineState() == EngineState::PostInitialization)
+        if (Engine::GetState() == Engine::State::PostInitialization)
             LogStatus("\tOpening scene at {}", fs::relative(path, data.project.GetAssetsPath()));
         else
             LogStatus("Opening scene at {}", fs::relative(path, data.project.GetAssetsPath()));
@@ -1021,13 +1019,13 @@ void AppEntryPoint() {
     Window::InitializeBackend();
     Editor::data.window.Create("Copper Editor", 1280, 720);
 
-    GetPostInitEvent() += Editor::Initialize;
+    Engine::postInitEvent += Editor::Initialize;
 
-    GetUpdateEvent() += Editor::Update;
-    GetUIUpdateEvent() += Editor::UIUpdate;
+    Engine::updateEvent += Editor::Update;
+    Engine::uiUpdateEvent += Editor::UIUpdate;
 
-    GetPreShutdownEvent() += Editor::OnWindowClose;
-    GetPostShutdownEvent() += Editor::Shutdown;
+    Engine::preShutdownEvent += Editor::OnWindowClose;
+    Engine::postShutdownEvent += Editor::Shutdown;
 
 }
 #pragma endregion 

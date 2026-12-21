@@ -85,6 +85,4 @@ namespace Copper {
 
     };
 
-    const FrameBuffer& GetMainFBO();
-
 }

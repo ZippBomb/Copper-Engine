@@ -172,7 +172,7 @@ namespace Editor {
 
         }
 
-        if (GetEngineState() == EngineState::PostInitialization)
+        if (Engine::GetState() == Engine::State::PostInitialization)
             LogStatus("\tEditor theme '{}' loaded.", path.filename().string());
         else
             LogStatus("Editor theme '{}' loaded.", path.filename().string());

@@ -1,5 +1,8 @@
 #pragma once
 
+// TODO: This file needs serious separations. A lot of this stuff should be put into separate files that are
+//       included in here. E.g. formatters, typedefs, etc
+
 #ifdef CU_CMAKE
 #include <Config.h>
 #endif
@@ -13,6 +16,7 @@
 #include <CMath/CMath.h>
 #include "Engine/Renderer/Color.h"
 
+#include <stdint.h>
 #include <filesystem> // Replace with our filesystem implementation
 
 #define FLAG(bit) (1 << bit)
@@ -67,17 +71,17 @@ namespace Copper {
     using CMath::QuaternionI;
     using CMath::UQuaternionI;
 
-    typedef char                int8;
-    typedef unsigned char       uint8;
+    typedef  int8_t int8;
+    typedef uint8_t uint8;
 
-    typedef short               int16;
-    typedef unsigned short      uint16;
+    typedef  int16_t int16;
+    typedef uint16_t uint16;
 
-    typedef int                 int32;
-    typedef unsigned int        uint32;
+    typedef  int32_t int32;
+    typedef uint32_t uint32;
 
-    typedef long long           int64;
-    typedef unsigned long long  uint64;
+    typedef  int64_t int64;
+    typedef uint64_t uint64;
 
     const fs::path& ExecutableDirectory(); // The directory where the current executable is located.
     const fs::path& ResourceDirectory(); // The directory where the application resources (assets, libs, etc) are stored. On windows this is the same as ExecutableDirectory().

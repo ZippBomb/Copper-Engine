@@ -69,9 +69,9 @@ namespace Copper {
         CUP_FUNCTION();
 
 #ifdef CU_EDITOR
-        VERIFY_STATE(EngineState::Entry, "Initialize GLFW");
+        VERIFY_STATE(Engine::State::Entry, "Initialize GLFW");
 #else
-        VERIFY_STATE(EngineState::Initialization, "Initialize GLFW");
+        VERIFY_STATE(Engine::State::Initialization, "Initialize GLFW");
 #endif
 
         if (glfwInit()) return;
@@ -84,7 +84,7 @@ namespace Copper {
 
         CUP_FUNCTION();
 
-        VERIFY_STATE(EngineState::Shutdown, "Shutdown GLFW");
+        VERIFY_STATE(Engine::State::Shutdown, "Shutdown GLFW");
 
         glfwTerminate();
 

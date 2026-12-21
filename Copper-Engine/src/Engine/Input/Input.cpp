@@ -35,7 +35,7 @@ namespace Copper::Input {
 
         CUP_FUNCTION();
 
-        VERIFY_STATE(EngineState::Initialization, "Initialize Input");
+        VERIFY_STATE(Engine::State::Initialization, "Initialize Input");
         CU_ASSERT(win != nullptr, "Invalid window passed to Input::Initialize().");
 
         window = win;

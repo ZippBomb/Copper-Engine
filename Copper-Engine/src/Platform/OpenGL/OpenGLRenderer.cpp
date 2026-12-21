@@ -46,7 +46,7 @@ namespace Copper::RendererAPI {
     void Initialize() {
 
         CUP_FUNCTION();
-        VERIFY_STATE(EngineState::Initialization, "Initialize the OpenGL Renderer API");
+        VERIFY_STATE(Engine::State::Initialization, "Initialize the OpenGL Renderer API");
 
         if (!gladLoadGLLoader((GLADloadproc) glfwGetProcAddress)) {
 

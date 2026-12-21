@@ -33,6 +33,4 @@ namespace Copper {
 
     };
 
-    UIContext& GetMainUIContext();
-
 }

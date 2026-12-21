@@ -31,9 +31,9 @@ int main(int argc, char* argv[]) {
     
     AppEntryPoint();
 
-    EngineInitialize();
-    EngineRun();
-    EngineShutdown();
+    Engine::Initialize();
+    Engine::Run();
+    Engine::Shutdown();
 
     LogStatus("Application exiting.");
 

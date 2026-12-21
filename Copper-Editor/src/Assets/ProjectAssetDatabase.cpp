@@ -54,7 +54,7 @@ namespace Editor::ProjectAssetDatabase {
         ProjectMetadata::Deserialize(assetFiles);
         Refresh();
 
-        if (GetEngineState() == EngineState::PostInitialization)
+        if (Engine::GetState() == Engine::State::PostInitialization)
             LogStatus("\tProject asset database initialized.");
         else
             LogStatus("Project asset database initialized.");
@@ -114,7 +114,7 @@ namespace Editor::ProjectAssetDatabase {
         }
 
 #ifdef CU_DEBUG 
-        if (GetEngineState() != EngineState::PostInitialization)
+        if (Engine::GetState() != Engine::State::PostInitialization)
             LogStatus("Project asset database refreshed.");
 #endif
 
@@ -150,7 +150,7 @@ namespace Editor::ProjectAssetDatabase {
         ProjectMetadata::Serialize(assetFiles);
 
 #ifdef CU_LOG_STATUS
-        if (GetEngineState() == EngineState::Shutdown)
+        if (Engine::GetState() == Engine::State::Shutdown)
             LogStatus("\tProject asset database saved.");
 #endif
 
@@ -290,7 +290,7 @@ namespace Editor::ProjectAssetDatabase {
 
         assetNames[uuid] = path.filename().string();
 
-        if (GetEngineState() == EngineState::PostInitialization)
+        if (Engine::GetState() == Engine::State::PostInitialization)
             LogStatus("\t\tAsset '{}' ({}) loaded.", uuid.ToString(), path.filename().string());
         else
             LogStatus("Asset '{}' ({}) loaded.", uuid.ToString(), path.filename().string());
