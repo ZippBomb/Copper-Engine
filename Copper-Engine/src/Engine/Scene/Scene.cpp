@@ -40,14 +40,6 @@
 
 namespace Copper {
 
-    namespace Renderer {
-
-        extern void StartFrame();
-
-        extern void Render(Camera* cam, bool gizmos);
-
-    }
-
     uint32 cCounter = 0;
 
     std::unordered_map<uint32, std::function<bool(const YAML::Node&, Scene*)>> oldDeserializeFunctions;

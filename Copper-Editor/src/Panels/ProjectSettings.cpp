@@ -106,14 +106,14 @@ namespace Editor::ProjectSettings {
 
         if (ImGui::CollapsingHeader("Ambient light")) {
 
-            UI::EditColor("Color", &Renderer::AmbientColor());
-            UI::EditVector3("Direction", &Renderer::AmbientDirection());
+            UI::EditColor("Color", &Renderer::GetAmbientColor());
+            UI::EditVector3("Direction", &Renderer::GetAmbientDirection());
 
         }
 
         if (ImGui::CollapsingHeader("Skybox")) {
 
-            UI::EditColor("Skybox color", &Renderer::SkyboxColor());
+            UI::EditColor("Skybox color", &Renderer::GetSkyboxColor());
 
         }
 

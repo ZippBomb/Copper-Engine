@@ -24,8 +24,6 @@ extern Copper::Window* GetEditorWindow();
 
 namespace Copper {
 
-    namespace Renderer { void EndFrame(); }
-
     // Core
 
     Engine::State Engine::state = Engine::State::Entry;

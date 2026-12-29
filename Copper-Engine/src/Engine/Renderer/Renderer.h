@@ -4,6 +4,8 @@
 
 #include "Engine/AssetStorage/AssetPtr.h"
 
+#include "Engine/Renderer/RendererAPI.h"
+
 namespace Copper {
 
     class VertexArray;
@@ -15,61 +17,68 @@ namespace Copper {
     class Material;
     class Mesh;
 
-    namespace Renderer {
+    class Renderer {
 
-        void Initialize();
-        void Restart();
+        friend class Engine;
+        friend class Scene;
 
-        void StartBatch();
-        void LoadBatch();
-        void RenderBatch();
-        void NewBatch();
+    public:
+        Renderer() = delete;
 
-        void RenderLines();
+        static void Initialize();
+        static void Restart();
 
-        void AddMesh(const AssetPtr<Mesh>& mesh, Transform* transform, const AssetPtr<Material>& material);
+        static void StartBatch();
+        static void LoadBatch();
+        static void RenderBatch();
+        static void NewBatch();
 
-        void AddLine(const Vector3& start, const Vector3& end, const Color& color);
-        void AddLine(const Vector3& start, const Vector3& end, const Color& color, Transform* transform);
-        void AddCube(const Vector3& centre, const Vector3& size, const Color& color, Transform* transform);
+        static void RenderLines();
 
-        void AddLight(Light* light);
-        void ClearLights();
+        static void AddMesh(const AssetPtr<Mesh>& mesh, Transform* transform, const AssetPtr<Material>& material);
 
-        void SetCamera(Camera* cam);
+        static void AddLine(const Vector3& start, const Vector3& end, const Color& color);
+        static void AddLine(const Vector3& start, const Vector3& end, const Color& color, Transform* transform);
+        static void AddCube(const Vector3& centre, const Vector3& size, const Color& color, Transform* transform);
 
-        void SetWireframe(bool value = true);
-        void SetShaderPath(const fs::path &vertexPath, const fs::path& fragmentPath);
+        static void AddLight(Light* light);
+        static void ClearLights();
 
-        bool GetWireframe();
+        // Getters
 
-        bool IsFirstFrame();
+        static inline bool GetWireframe() { return RendererAPI::GetWireFrame(); }
 
-        Color& AmbientColor();
-        Vector3& AmbientDirection();
+        static inline bool IsFirstFrame() { return firstFrame; }
 
-        Color& SkyboxColor();
+        static inline Color& GetAmbientColor() { return ambientColor; }
+        static inline Vector3& GetAmbientDirection() { return ambientDirection; }
 
-    }
+        static inline Color& GetSkyboxColor() { return skyboxColor; }
 
-    // A very low Level wrapper for the renderer api
-    // Source is in the Platform/<API> for the current API
-    namespace RendererAPI {
+        // Setters
 
-        void Initialize();
+        static inline void SetCamera(Camera* cam) { RendererAPI::SetCamera(cam); }
 
-        void ClearColor(const Color& color);
-        void ResizeViewport(const UVector2I& size);
+        static void SetWireframe(bool value = true) { RendererAPI::SetWireframe(value); }
+        static void SetShaderPath(const fs::path &vertexPath, const fs::path& fragmentPath) { RendererAPI::SetShaderPath(vertexPath, fragmentPath); }
 
-        void Render(VertexArray* vao, uint32 count, Light** lights, uint32 lightCount, AssetPtr<Material>* materials, uint32 materialCount);
-        void RenderLines(VertexArray* vao, uint32 vertexCount);
-        void EndFrame();
+    private:
+        static bool firstFrame;
 
-        void SetCamera(Camera* cam);
+        static Color ambientColor;
+        static Vector3 ambientDirection;
 
-        void SetWireframe(bool value);
-        void SetShaderPath(const fs::path& vertexPath, const fs::path& fragmentPath);
+        static Color skyboxColor;
 
-    }
+        static void StartFrame();
+        static void EndFrame();
+
+        static void Render(Camera* cam, bool gizmos);
+
+        static uint32 GetMaterialIndex(const AssetPtr<Material>& material);
+
+    };
+
+    
 
 }

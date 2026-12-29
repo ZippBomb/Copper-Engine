@@ -17,9 +17,7 @@
 
 #include <GLM/ext/matrix_transform.hpp>
 
-namespace Copper { extern void InitializePrimitives(); }
-
-namespace Copper::Renderer {
+namespace Copper {
 
     constexpr uint32 MaxVertices = 20'000;
     constexpr uint32 MaxIndices = (uint32) (MaxVertices * 1.5f);
@@ -28,6 +26,15 @@ namespace Copper::Renderer {
 
     constexpr uint32 MaxLines = 10'000;
     constexpr uint32 MaxLineVertices = MaxLines * 2;
+
+    bool Renderer::firstFrame = true;
+
+    Color Renderer::ambientColor = Color::white;
+    Vector3 Renderer::ambientDirection = Vector3(-0.489834040f, 0.210472092f, 0.846028447f);
+
+    Color Renderer::skyboxColor = Color(0.18f, 0.18f, 0.18f);
+
+    void InitializePrimitives();
 
     struct Vertex {
 
@@ -50,59 +57,41 @@ namespace Copper::Renderer {
 
     };
 
-    struct RendererData {
+    VertexArray vao;
+    VertexBuffer vbo;
+    IndexBuffer ibo;
 
-        // 3D Geometry
+    uint32 verticesCount = 0;
+    uint32 indicesCount = 0;
 
-        VertexArray vao;
-        VertexBuffer vbo;
-        IndexBuffer ibo;
+    Vertex* vertices = new Vertex[MaxVertices];
+    uint32* indices = new uint32[MaxIndices];
 
-        uint32 verticesCount = 0;
-        uint32 indicesCount = 0;
+    // Materials
 
-        Vertex* vertices = new Vertex[MaxVertices];
-        uint32* indices = new uint32[MaxIndices];
+    MaterialAsset* materials = new MaterialAsset[MaxMaterials];
+    uint32 materialCount = 0;
 
-        // Materials
+    MaterialAsset whiteMaterial;
 
-        MaterialAsset* materials = new MaterialAsset[MaxMaterials];
-        uint32 materialCount = 0;
+    // Lights
 
-        MaterialAsset whiteMaterial;
+    Light** lights = new Light*[MAX_LIGHTS];
+    uint32 lightCount = 0;
 
-        // Lights
+    // Lines
 
-        Light** lights = new Light*[MAX_LIGHTS];
-        uint32 lightCount = 0;
+    VertexArray lineVao;
+    VertexBuffer lineVbo;
 
-        // Lines
+    uint32 lineVertexCount = 0;
+    LineVertex* lineVertices = new LineVertex[MaxLineVertices];
 
-        VertexArray lineVao;
-        VertexBuffer lineVbo;
+    // Misc.
 
-        uint32 lineVertexCount = 0;
-        LineVertex* lineVertices = new LineVertex[MaxLineVertices];
+    uint32 drawCalls = 0;
 
-        // Misc.
-
-        uint32 drawCalls = 0;
-        bool firstFrame = true;
-
-        Color skyboxColor = Color(0.18f, 0.18f, 0.18f);
-
-        Color ambientColor = Color::white;
-        Vector3 ambientDirection = Vector3(-0.489834040f, 0.210472092f, 0.846028447f);
-
-        bool wireframe = false;
-        
-    };
-
-    RendererData data;
-
-    uint32 GetMaterialIndex(const MaterialAsset& material);
-
-    void Initialize() {
+    void Renderer::Initialize() {
 
         CUP_FUNCTION();
         VERIFY_STATE(Engine::State::Initialization, "Initialize the Renderer");
@@ -111,9 +100,9 @@ namespace Copper::Renderer {
 
         // 3D Geometry
 
-        data.vao.Create(nullptr);
+        vao.Create(nullptr);
         
-        data.vbo.Create(nullptr, MaxVertices * sizeof(Vertex), {
+        vbo.Create(nullptr, MaxVertices * sizeof(Vertex), {
 
             ElementType::Vec3, // Position
             ElementType::Vec3, // Color
@@ -127,110 +116,109 @@ namespace Copper::Renderer {
 #endif
 
         });
-        data.ibo.Create(nullptr, MaxIndices);
+        ibo.Create(nullptr, MaxIndices);
 
-        data.vao.SetVertexBuffer(&data.vbo);
-        data.vao.SetIndexBuffer(&data.ibo);
+        vao.SetVertexBuffer(&vbo);
+        vao.SetIndexBuffer(&ibo);
                 
-        data.vbo.Unbind();
-        data.vao.Unbind();
+        vbo.Unbind();
+        vao.Unbind();
 
         // Lines
 
-        data.lineVao.Create(nullptr);
+        lineVao.Create(nullptr);
 
-        data.lineVbo.Create(nullptr, MaxLineVertices * sizeof(LineVertex), {
+        lineVbo.Create(nullptr, MaxLineVertices * sizeof(LineVertex), {
 
             ElementType::Vec3, // Position
             ElementType::Vec3, // Color
 
         });
-        data.lineVao.SetVertexBuffer(&data.lineVbo);
+        lineVao.SetVertexBuffer(&lineVbo);
 
-        data.lineVbo.Unbind();
-        data.lineVao.Unbind();
+        lineVbo.Unbind();
+        lineVao.Unbind();
 
         // Built in Assets
 
-        data.whiteMaterial = AssetStorage::InsertAsset<Material>(UUID::GetNil());
+        whiteMaterial = AssetStorage::InsertAsset<Material>(UUID::GetNil());
 
         uint32 white = 0xffffffff;
-        data.whiteMaterial->texture = AssetStorage::InsertAsset<Texture>(UUID::GetNil(), 1, 1, Texture::Format::RGBA, (uint8*)&white);
+        whiteMaterial->texture = AssetStorage::InsertAsset<Texture>(UUID::GetNil(), 1, 1, Texture::Format::RGBA, (uint8*)&white);
 
-        data.materials[0] = data.whiteMaterial;
-        data.materialCount = 1;
+        materials[0] = whiteMaterial;
+        materialCount = 1;
 
         InitializePrimitives();
 
         LogStatus("\tRenderer initialized.");
 
     }
-    void Restart() {
+    void Renderer::Restart() {
 
         CUP_FUNCTION();
 
-        data.firstFrame = true;
+        firstFrame = true;
 
     }
 
-    void StartFrame() {
+    void Renderer::StartFrame() {
 
         CUP_FUNCTION();
 
-        data.drawCalls = 0;
-        data.lightCount = 0;
+        drawCalls = 0;
+        lightCount = 0;
 
-        data.lineVertexCount = 0;
+        lineVertexCount = 0;
 
-        RendererAPI::ClearColor(data.skyboxColor);
+        RendererAPI::ClearColor(skyboxColor);
 
         StartBatch();
 
     }
-    void EndFrame() {
+    void Renderer::EndFrame() {
 
         CUP_FUNCTION();
 
-        RendererAPI::EndFrame();
-        data.firstFrame = false;
+        firstFrame = false;
 
     }
 
-    void StartBatch() {
+    void Renderer::StartBatch() {
 
         CUP_FUNCTION();
 
-        data.verticesCount = 0;
-        data.indicesCount = 0;
+        verticesCount = 0;
+        indicesCount = 0;
 
-        data.materialCount = 1;
+        materialCount = 1;
 
     }
-    void LoadBatch() {
+    void Renderer::LoadBatch() {
 
         CUP_FUNCTION();
 
-        if (data.verticesCount == 0 || data.indicesCount == 0) return;
+        if (verticesCount == 0 || indicesCount == 0) return;
 
-        data.vbo.SetData((float*) data.vertices, data.verticesCount * sizeof(Vertex));
-        data.ibo.SetData(data.indices, data.indicesCount);
+        vbo.SetData((float*) vertices, verticesCount * sizeof(Vertex));
+        ibo.SetData(indices, indicesCount);
 
     }
-    void RenderBatch() {
+    void Renderer::RenderBatch() {
 
         CUP_FUNCTION();
 
-        if (data.verticesCount == 0 || data.indicesCount == 0) return;
+        if (verticesCount == 0 || indicesCount == 0) return;
 
         CUP_START_FRAME("Render Batch");
 
-        RendererAPI::Render(&data.vao, data.indicesCount, data.lights, data.lightCount, data.materials, data.materialCount);
-        data.drawCalls++;
+        RendererAPI::Render(&vao, indicesCount, lights, lightCount, materials, materialCount);
+        drawCalls++;
 
         CUP_END_FRAME();
 
     }
-    void NewBatch() {
+    void Renderer::NewBatch() {
 
         CUP_FUNCTION();
 
@@ -241,20 +229,20 @@ namespace Copper::Renderer {
 
     }
 
-    void RenderLines() {
+    void Renderer::RenderLines() {
 
         CUP_FUNCTION();
 
-        if (data.lineVertexCount == 0) return;
+        if (lineVertexCount == 0) return;
 
-        data.lineVbo.SetData((float*) data.lineVertices, data.lineVertexCount * sizeof(LineVertex));
-        RendererAPI::RenderLines(&data.lineVao, data.lineVertexCount);
+        lineVbo.SetData((float*) lineVertices, lineVertexCount * sizeof(LineVertex));
+        RendererAPI::RenderLines(&lineVao, lineVertexCount);
 
-        data.drawCalls++;
+        drawCalls++;
 
     }
 
-    void AddMesh(const MeshAsset& mesh, Transform* transform, const MaterialAsset& material) {
+    void Renderer::AddMesh(const MeshAsset& mesh, Transform* transform, const MaterialAsset& material) {
 
         CUP_FUNCTION();
 
@@ -264,17 +252,17 @@ namespace Copper::Renderer {
 
         const Matrix4& transformMat = transform->GetTransformMatrix();
 
-        const uint32 indicesCount = (uint32) mesh->indices.size();
-        const uint32 verticesCount = (uint32) mesh->vertices.size();
+        const uint32 iCount = (uint32) mesh->indices.size();
+        const uint32 vertCount = (uint32) mesh->vertices.size();
 
         const uint32 matIndex = GetMaterialIndex(material);
         CU_ASSERT(matIndex != MaxMaterials, "Could not get material index of material '{}'", material.AssetUUID().ToString());
 
         // Check if batch is full
 
-        if (data.indicesCount + indicesCount > MaxIndices ||
-            data.verticesCount + verticesCount > MaxVertices ||
-            data.materialCount >= MaxMaterials) {
+        if (indicesCount + iCount > MaxIndices ||
+            verticesCount + vertCount > MaxVertices ||
+            materialCount >= MaxMaterials) {
 
             NewBatch();
 
@@ -282,9 +270,9 @@ namespace Copper::Renderer {
 
         // Load Mesh Data
 
-        for (uint32 i = 0; i < verticesCount; i++) {
+        for (uint32 i = 0; i < vertCount; i++) {
 
-            Vertex& vertex = data.vertices[data.verticesCount + i];
+            Vertex& vertex = vertices[verticesCount + i];
 
             vertex.position = transformMat * Vector4(mesh->vertices[i], 1.0f);
             vertex.normal = (Matrix3) transformMat * mesh->normals[i];
@@ -298,44 +286,44 @@ namespace Copper::Renderer {
 #endif
 
         }
-        for (uint32 i = 0; i < indicesCount; i++)
-            data.indices[data.indicesCount + i] = mesh->indices[i] + data.verticesCount;
+        for (uint32 i = 0; i < iCount; i++)
+            indices[indicesCount + i] = mesh->indices[i] + verticesCount;
 
-        data.verticesCount += verticesCount;
-        data.indicesCount += indicesCount;
+        verticesCount += vertCount;
+        indicesCount += iCount;
 
     }
 
-    void AddLine(const Vector3& start, const Vector3& end, const Color& color) {
+    void Renderer::AddLine(const Vector3& start, const Vector3& end, const Color& color) {
 
         CUP_FUNCTION();
 
-        if (data.lineVertexCount >= MaxLineVertices) {
+        if (lineVertexCount >= MaxLineVertices) {
 
             LogError("Max amount of lines reached ({})", MaxLines);
             return;
 
         }
 
-        LineVertex* vertex = &data.lineVertices[data.lineVertexCount];
+        LineVertex* vertex = &lineVertices[lineVertexCount];
         vertex->pos = start;
         vertex->color = color;
 
-        vertex = &data.lineVertices[data.lineVertexCount + 1];
+        vertex = &lineVertices[lineVertexCount + 1];
         vertex->pos = end;
         vertex->color = color;
 
-        data.lineVertexCount += 2;
+        lineVertexCount += 2;
 
     }
-    void AddLine(const Vector3& start, const Vector3& end, const Color& color, Transform* transform) {
+    void Renderer::AddLine(const Vector3& start, const Vector3& end, const Color& color, Transform* transform) {
 
         CUP_FUNCTION();
 
         AddLine(transform->GetTransformMatrix() * Vector4(start, 1.0f), transform->GetTransformMatrix() * Vector4(end, 1.0f), color);
 
     }
-    void AddCube(const Vector3& centre, const Vector3& size, const Color& color, Transform* transform) {
+    void Renderer::AddCube(const Vector3& centre, const Vector3& size, const Color& color, Transform* transform) {
 
         CUP_FUNCTION();
 
@@ -374,86 +362,53 @@ namespace Copper::Renderer {
 
     }
 
-    void AddLight(Light* light) {
+    void Renderer::AddLight(Light* light) {
 
         CUP_FUNCTION();
 
-        CU_EDITOR_ASSERT_RETURN(data.lightCount < MAX_LIGHTS,, "Max amount of lights reached ({})", MAX_LIGHTS);
+        CU_EDITOR_ASSERT_RETURN(lightCount < MAX_LIGHTS,, "Max amount of lights reached ({})", MAX_LIGHTS);
 
-        data.lights[data.lightCount] = light;
-        data.lightCount++;
+        lights[lightCount] = light;
+        lightCount++;
 
     }
-    void ClearLights() {
+    void Renderer::ClearLights() {
 
         CUP_FUNCTION();
 
-        data.lightCount = 0;
+        lightCount = 0;
 
     }
 
     // This function is called at the end of each frame to render the last batch.
-    void Render(Camera* cam, bool gizmos) {
+    void Renderer::Render(Camera* cam, bool gizmos) {
 
         CUP_FUNCTION();
 
         RendererAPI::SetCamera(cam);
-        RendererAPI::Render(&data.vao, data.indicesCount, data.lights, data.lightCount, data.materials, data.materialCount);
+        RendererAPI::Render(&vao, indicesCount, lights, lightCount, materials, materialCount);
         if (gizmos)
             Renderer::RenderLines();
 
     }
 
-    void SetCamera(Camera* cam) {
+    uint32 Renderer::GetMaterialIndex(const MaterialAsset& material) {
 
         CUP_FUNCTION();
 
-        RendererAPI::SetCamera(cam);
+        if (!material.IsValid() || materialCount == MaxMaterials) return MaxMaterials;
 
-    }
+        for (uint32 i = 1; i < materialCount; i++) {
 
-    void SetWireframe(bool value) {
-
-        CUP_FUNCTION();
-
-        data.wireframe = value;
-        RendererAPI::SetWireframe(value);
-    
-    }
-    void SetShaderPath(const fs::path& vertexPath, const fs::path& fragmentPath) {
-        
-        CUP_FUNCTION();
-
-        RendererAPI::SetShaderPath(vertexPath, fragmentPath);
-        
-    }
-
-    bool GetWireframe() { return data.wireframe; }
-
-    bool IsFirstFrame() { return data.firstFrame; }
-
-    Color& AmbientColor() { return data.ambientColor; }
-    Vector3& AmbientDirection() { return data.ambientDirection; }
-
-    Color& SkyboxColor() { return data.skyboxColor; }
-
-    uint32 GetMaterialIndex(const MaterialAsset& material) {
-
-        CUP_FUNCTION();
-
-        if (!material.IsValid() || data.materialCount == MaxMaterials) return MaxMaterials;
-
-        for (uint32 i = 1; i < data.materialCount; i++) {
-
-            if (data.materials[i] != material) continue;
+            if (materials[i] != material) continue;
             return i;
 
         }
 
-        data.materials[data.materialCount] = material;
-        data.materialCount++;
+        materials[materialCount] = material;
+        materialCount++;
 
-        return data.materialCount - 1;
+        return materialCount - 1;
 
     }
 
@@ -461,21 +416,17 @@ namespace Copper::Renderer {
 
 namespace Copper {
 
-    using namespace Renderer;
-
     const MaterialAsset& Material::WhiteMaterial() {
 
-        CU_ASSERT(data.whiteMaterial, "White material is invalid");
-
-        return data.whiteMaterial;
+        CU_ASSERT(whiteMaterial, "White material is invalid");
+        return whiteMaterial;
 
     }
     const TextureAsset& Texture::WhiteTexture() {
 
-        CU_ASSERT(data.whiteMaterial, "White material is invalid");
-        CU_ASSERT(data.whiteMaterial->texture, "White texture is invalid");
-
-        return data.whiteMaterial->texture;
+        CU_ASSERT(whiteMaterial, "White material is invalid");
+        CU_ASSERT(whiteMaterial->texture, "White texture is invalid");
+        return whiteMaterial->texture;
 
     }
 

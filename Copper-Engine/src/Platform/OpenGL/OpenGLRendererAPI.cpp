@@ -1,5 +1,5 @@
 #include "cupch.h"
-#include "Engine/Renderer/Renderer.h"
+#include "Engine/Renderer/RendererAPI.h"
 
 #include "Engine/Core/Engine.h"
 
@@ -8,6 +8,7 @@
 #include "Engine/Renderer/VertexArray.h"
 #include "Engine/Renderer/Shader.h"
 #include "Engine/Renderer/Material.h"
+#include "Engine/Renderer/Renderer.h"
 
 #include "Engine/Components/Transform.h"
 #include "Engine/Components/Camera.h"
@@ -16,34 +17,16 @@
 #include <glad/glad.h>
 #include <GLFW/glfw3.h>
 
-namespace Copper::RendererAPI {
+namespace Copper {
 
-#ifndef CU_EDITOR
-    static const float gameRectVertices[20] {
+    bool RendererAPI::wireframe = false;
 
-        -1.0f, -1.0f, 0.0f,     0.0f, 0.0f,
-         1.0f, -1.0f, 0.0f,     1.0f, 0.0f,
-         1.0f,  1.0f, 0.0f,     1.0f, 1.0f,
-        -1.0f,  1.0f, 0.0f,     0.0f, 1.0f
-
-    };
-    static const uint32 gameRectIndices[6] {
-
-        0, 1, 2,
-        2, 3, 0
-
-    };
-
-    uint32 gameRectVAO;
-    Shader gameRectShader;
-#endif
+    Camera* RendererAPI::camera = nullptr;
 
     Shader shader;
     Shader lineShader;
 
-    Camera* cam;
-
-    void Initialize() {
+    void RendererAPI::Initialize() {
 
         CUP_FUNCTION();
         VERIFY_STATE(Engine::State::Initialization, "Initialize the OpenGL Renderer API");
@@ -68,51 +51,11 @@ namespace Copper::RendererAPI {
 
         lineShader.Create(ResourceDirectory() / "assets/Shaders/lineVertex.glsl", ResourceDirectory() / "assets/Shaders/lineFragment.glsl");
 
-        // Copper Engine deafultly renders to the main FBO, meaning every app has to take the texture there and render it to a rect taking up the entire screen
-        // TODO: Maybe we dont have to have or own shaders for this ? since it is just the basic shader, no lightning or MVPs ?
-#ifndef CU_EDITOR
-        //
-        //Setup the Game Rect
-        //
-        gameRectShader = Shader(ResourceDirectory() / "assets/Shaders/gameRectVertex.glsl", ResourceDirectory() / "assets/Shaders/gameRectFragment.glsl");
-
-        glGenVertexArrays(1, &gameRectVAO);
-        glBindVertexArray(gameRectVAO);
-
-        //VBO
-        uint32_t vbo;
-        glGenBuffers(1, &vbo);
-
-        glBindBuffer(GL_ARRAY_BUFFER, vbo);
-        glBufferData(GL_ARRAY_BUFFER, sizeof(gameRectVertices), gameRectVertices, GL_STATIC_DRAW);
-
-        //IBO
-        uint32 ibo;
-        glGenBuffers(1, &ibo);
-
-        glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ibo);
-        glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(gameRectIndices), gameRectIndices, GL_STATIC_DRAW);
-
-        //Load the data into the VAO
-        glBindBuffer(GL_ARRAY_BUFFER, vbo);
-        glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, sizeof(float) * 5, 0);
-        glEnableVertexAttribArray(0);
-
-        glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, sizeof(float) * 5, (void*) (sizeof(float) * 3));
-        glEnableVertexAttribArray(1);
-        glBindBuffer(GL_ARRAY_BUFFER, 0);
-
-        //Unbind
-        glBindVertexArray(0);
-        glBindBuffer(GL_ARRAY_BUFFER, 0);
-        glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, 0);
-#endif
-
         LogStatus("\tOpenGL Renderer API initialized.");
 
     }
 
-    void ClearColor(const Color& color) {
+    void RendererAPI::ClearColor(const Color& color) {
 
         CUP_FUNCTION();
 
@@ -120,7 +63,7 @@ namespace Copper::RendererAPI {
         glClearColor(color.r, color.g, color.b, 1.0f);
 
     }
-    void ResizeViewport(const UVector2I& size) {
+    void RendererAPI::ResizeViewport(const UVector2I& size) {
 
         CUP_FUNCTION();
 
@@ -128,11 +71,11 @@ namespace Copper::RendererAPI {
 
     }
     
-    void Render(VertexArray* vao, uint32 count, Light** lights, uint32 lightCount, MaterialAsset* materials, uint32 materialCount) {
+    void RendererAPI::Render(VertexArray* vao, uint32 count, Light** lights, uint32 lightCount, MaterialAsset* materials, uint32 materialCount) {
 
         CUP_FUNCTION();
 
-        CU_ASSERT(cam != nullptr, "Renderer was given no camera to render with.");
+        CU_ASSERT(camera != nullptr, "Renderer was given no camera to render with.");
 
         vao->Bind();
         shader.Bind();
@@ -154,11 +97,11 @@ namespace Copper::RendererAPI {
 
         // Vertex Shader
 
-        shader.LoadMat4("ProjectionView", cam->CreateProjectionMatrix() * cam->CreateViewMatrix());
+        shader.LoadMat4("ProjectionView", camera->CreateProjectionMatrix() * camera->CreateViewMatrix());
 
         // Fragment
 
-        shader.LoadVec3("camPos", cam->GetTransform()->GetPosition());
+        shader.LoadVec3("camPos", camera->GetTransform()->GetPosition());
 
         // Lights
 
@@ -179,8 +122,8 @@ namespace Copper::RendererAPI {
         }
         shader.LoadInt("lightCount", lightCount);
 
-        shader.LoadVec3("ambientColor", Renderer::AmbientColor());
-        shader.LoadVec3("ambientDirection", Renderer::AmbientDirection());
+        shader.LoadVec3("ambientColor", Renderer::GetAmbientColor());
+        shader.LoadVec3("ambientDirection", Renderer::GetAmbientDirection());
 
         shader.LoadFloat("ambientStrength", 0.1f);
         shader.LoadFloat("specularStrength", 0.5f);
@@ -188,47 +131,27 @@ namespace Copper::RendererAPI {
         glDrawElements(GL_TRIANGLES, count, GL_UNSIGNED_INT, 0);
 
     }
-    void RenderLines(VertexArray* vao, uint32 vertexCount) {
+    void RendererAPI::RenderLines(VertexArray* vao, uint32 vertexCount) {
 
         CUP_FUNCTION();
 
-        CU_ASSERT(cam != nullptr, "Renderer was given no camera to render with.");
+        CU_ASSERT(camera != nullptr, "Renderer was given no camera to render with.");
 
         vao->Bind();
         lineShader.Bind();
 
-        lineShader.LoadMat4("ProjectionView", cam->CreateProjectionMatrix() * cam->CreateViewMatrix());
+        lineShader.LoadMat4("ProjectionView", camera->CreateProjectionMatrix() * camera->CreateViewMatrix());
 
         glLineWidth(3.0f);
         glDrawArrays(GL_LINES, 0, vertexCount);
 
     }
-    void EndFrame() {
+
+    void RendererAPI::SetWireframe(bool value) {
 
         CUP_FUNCTION();
 
-        // Take what was rendered to the main FBO and render it onto the gameRect
-#ifndef CU_EDITOR
-        glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-        glClearColor(0.18f, 0.18f, 0.18f, 1.0f);
-
-        gameRectShader.Bind();
-        glBindVertexArray(gameRectVAO);
-
-        glBindTexture(GL_TEXTURE_2D, GetFBOTexture());
-
-        gameRectShader.LoadInt("tex", 0);
-
-        glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
-#endif
-
-    }
-
-    void SetCamera(Camera* camera) { cam = camera; }
-
-    void SetWireframe(bool value) {
-
-        CUP_FUNCTION();
+        wireframe = value;
 
         if (value)
             glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
@@ -236,7 +159,7 @@ namespace Copper::RendererAPI {
             glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
 
     }
-    void SetShaderPath(const fs::path& vertexPath, const fs::path& fragmentPath) {
+    void RendererAPI::SetShaderPath(const fs::path& vertexPath, const fs::path& fragmentPath) {
 
         CUP_FUNCTION();
 
