@@ -1,1 +1,1 @@
-# target_sources(Copper-Engine PRIVATE Entity.cpp Registry.cpp Scene.cpp)
+target_sources(Copper-Engine PRIVATE Entity.cpp Scene.cpp)
