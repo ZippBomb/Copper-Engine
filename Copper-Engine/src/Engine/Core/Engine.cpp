@@ -48,7 +48,7 @@ namespace Copper {
 
     // Scene
 
-    static Scene scene;
+    static Scene currentScene;
 
     // Game
 
@@ -141,7 +141,7 @@ namespace Copper {
             CUP_START_FRAME("Scene");
 
             fbo.Bind();
-            scene.Update(deltaTime);
+            currentScene.Update(deltaTime);
             fbo.Unbind();
 
             updateEvent(nullptr);
@@ -241,7 +241,7 @@ namespace Copper {
     FrameBuffer& Engine::GetMainFrameBuffer() { return fbo; }
     UIContext& Engine::GetMainUIContext() { return mainUIContext; }
 
-    Scene& Engine::GetScene() { return scene; }
+    Scene& Engine::GetCurrentScene() { return currentScene; }
 
     // Setters
 
@@ -278,7 +278,7 @@ namespace Copper {
         if (fbo.GetSize() == size) return;
 
         fbo.Resize(size);
-        scene.GetMainCamera()->Resize(size);
+        currentScene.GetMainCamera()->Resize(size);
 #else
         window.SetSize(size);
 #endif

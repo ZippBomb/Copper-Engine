@@ -5,10 +5,12 @@
 namespace Copper {
 
     class Scene;
+    class EntityPtr;
 
     class Entity {
 
         friend Scene;
+        friend EntityPtr;
 
     public:
         static constexpr uint32 InvalidID = UINT32_MAX;
@@ -18,6 +20,7 @@ namespace Copper {
 
     protected:
         uint32 m_id = InvalidID;
+        Scene* m_scene = nullptr;
 
         void Invalidate();
 

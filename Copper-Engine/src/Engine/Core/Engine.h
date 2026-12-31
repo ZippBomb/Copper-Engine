@@ -58,7 +58,7 @@ namespace Copper {
         static FrameBuffer& GetMainFrameBuffer();
         static UIContext& GetMainUIContext();
 
-        static Scene& GetScene();
+        static Scene& GetCurrentScene();
 
         // Setters
 
