@@ -3,6 +3,8 @@
 
 namespace Copper {
 
+    uint32 componentCounter = 0;
+
     void Scene::Initialize() {
 
         CUP_FUNCTION();
@@ -19,6 +21,30 @@ namespace Copper {
         m_entities.clear();
         while (!m_entityGaps.empty())
             m_entityGaps.pop();
+
+        ClearComponentPools();
+
+    }
+
+    void Scene::ClearComponentPools() {
+
+        uint32 count = m_componentPools.size();
+        for (uint32 i = 0; i < count; i++) {
+
+            ComponentPool& pool = m_componentPools[i];
+            if (!pool.IsValid()) continue;
+
+            uint32 capacity = pool.GetCapacity();
+            for (uint32 j = 0; j < capacity; j++) {
+
+                if (!m_entities[j].m_components.test(i)) continue;
+                pool.Destroy(j);
+
+            }
+
+        }
+
+        m_componentPools.clear();
 
     }
 
